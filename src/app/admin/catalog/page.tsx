@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Plus, Pencil, Trash2, RefreshCw, Tags, Factory, Car, Truck, Globe } from 'lucide-react';
