@@ -2,7 +2,6 @@ import { Navbar } from '@/components/Navbar';
 import { getCategories } from '@/lib/api';
 import Link from 'next/link';
 
-export const instant = false;
 
 export const metadata = {
   title: 'Semua Kategori Sparepart - SparepartKu',

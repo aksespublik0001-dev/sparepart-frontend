@@ -5,7 +5,6 @@ import { Pagination } from '@/components/Pagination';
 import { getProducts, getCategories, getBrands } from '@/lib/api';
 import Link from 'next/link';
 
-export const instant = false;
 
 export const metadata = {
   title: 'SparepartKu - Toko Sparepart Online',

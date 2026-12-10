@@ -4,7 +4,6 @@ import { formatRupiah, apiFetch } from '@/lib/api';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-export const instant = false;
 
 interface ProductDetail {
   id: string;

@@ -4,7 +4,6 @@ import { getCategories, getProducts } from '@/lib/api';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-export const instant = false;
 
 export async function generateMetadata({
   params,
