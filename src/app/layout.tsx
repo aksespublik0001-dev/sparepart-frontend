@@ -4,6 +4,9 @@ import './globals.css';
 import './theme.css';
 import { AuthProvider } from '@/components/AuthContext';
 
+// ✅ Paksa semua route render di runtime (tidak di-prerender saat build)
+export const dynamic = 'force-dynamic';
+
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
