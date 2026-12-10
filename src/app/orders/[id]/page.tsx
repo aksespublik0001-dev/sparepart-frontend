@@ -24,8 +24,11 @@ const SM: Record<string, [string, string]> = {
   cancelled: ['DIBATALKAN', 'bg-red-100 text-red-800'],
 };
 
-const tgl = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+/** Format tanggal — terima string ISO atau Date object. */
+const tgl = (iso: string | Date) =>
+  new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
+    typeof iso === 'string' ? new Date(iso) : iso,
+  );
 
 const STEPS: { key: string; label: string; icon: any }[] = [
   { key: 'paid', label: 'Dibayar', icon: Banknote },
@@ -38,7 +41,6 @@ const STEP_ORDER = ['pending', 'paid', 'shipped', 'delivered'];
 export default function OrderDetailPage() {
   const { id } = useParams();
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = useMemo(() => (token ? { Authorization: `Bearer ${token}` } : {}), [token]);
 
   const [order, setOrder] = useState<any>(null);
   const [methods, setMethods] = useState<any[]>([]);
@@ -58,13 +60,17 @@ export default function OrderDetailPage() {
   const [cancelling, setCancelling] = useState(false);
 
   const loadOrder = () =>
-    apiFetch<any>(`/api/orders/${id}`, { headers: H }).then((r) => setOrder(r.order ?? r)).catch(() => {});
+    apiFetch<any>(`/api/orders/${id}`, { token })
+      .then((r) => setOrder(r.order ?? r))
+      .catch(() => {});
 
   useEffect(() => {
     if (!id || !token) return;
     loadOrder();
-    apiFetch<any>('/api/payment/methods').then((r) => setMethods(r.methods ?? [])).catch(() => setMethods([]));
-    apiFetch<any>(`/api/orders/${id}/payment-confirmation`, { headers: H })
+    apiFetch<any>('/api/payment/methods')
+      .then((r) => setMethods(r.methods ?? []))
+      .catch(() => setMethods([]));
+    apiFetch<any>(`/api/orders/${id}/payment-confirmation`, { token })
       .then((r) => setConfirmation(r.confirmation))
       .catch(() => setConfirmation(null));
     apiFetch<any>('/api/products?page=1&limit=300')
@@ -116,7 +122,7 @@ export default function OrderDetailPage() {
     setError('');
     try {
       const r = await apiFetch<any>(`/api/orders/${id}/courier`, {
-        method: 'PUT', headers: H, body: JSON.stringify({ courier_id: courierId }),
+        method: 'PUT', token, body: JSON.stringify({ courier_id: courierId }),
       });
       if (r?.order) setOrder(r.order);
       else await loadOrder();
@@ -134,7 +140,7 @@ export default function OrderDetailPage() {
     setError('');
     try {
       const r = await apiFetch<any>(`/api/orders/${id}/received`, {
-        method: 'PUT', headers: H, body: JSON.stringify({}),
+        method: 'PUT', token, body: JSON.stringify({}),
       });
       setConfirmReceiveOpen(false);
       if (r?.order) setOrder(r.order);
@@ -174,7 +180,9 @@ export default function OrderDetailPage() {
     setConfirming(true);
     setError('');
     try {
-      const r = await apiFetch<any>(`/api/orders/${id}/confirm-payment`, { method: 'POST', headers: H, body: JSON.stringify({}) });
+      const r = await apiFetch<any>(`/api/orders/${id}/confirm-payment`, {
+        method: 'POST', token, body: JSON.stringify({}),
+      });
       setConfirmation(r.confirmation);
       setNotice('Konfirmasi pembayaran terkirim. Admin akan memverifikasi.');
       setTimeout(() => setNotice(''), 4000);
@@ -190,7 +198,9 @@ export default function OrderDetailPage() {
     setCancelling(true);
     setError('');
     try {
-      await apiFetch(`/api/orders/${id}/cancel`, { method: 'PUT', headers: H, body: JSON.stringify({ reason: cancelReason.trim() }) });
+      await apiFetch(`/api/orders/${id}/cancel`, {
+        method: 'PUT', token, body: JSON.stringify({ reason: cancelReason.trim() }),
+      });
       setCancelOpen(false);
       setCancelReason('');
       await loadOrder();
