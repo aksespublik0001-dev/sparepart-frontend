@@ -1,31 +1,23 @@
 // src/lib/api.ts
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:10000';
 
-/**
- * Headers yang PERMISSIVE: mengizinkan property bernilai `undefined`.
- * Ini menghilangkan error TS2322 "HeadersInit" yang muncul saat build
- * header dengan pola conditional-spread:
- *   { 'Content-Type': 'application/json', ...(token ? { Authorization } : {}) }
- * Karena `apiFetch` menerima type ini, file consumer TIDAK perlu diubah.
- */
-type LooseHeaders = Record<string, string | undefined>;
-
 /** Helper: bangun header Authorization dari token (nullable). */
-export function authHeaders(token?: string | null): LooseHeaders | undefined {
+export function authHeaders(token?: string | null): Record<string, string> | undefined {
   return token ? { Authorization: `Bearer ${token}` } : undefined;
 }
 
 /**
- * Fetch wrapper. Selain `options` standar, kini menerima `token` langsung,
- * dan `headers`-nya longgar (LooseHeaders) supaya call-site tidak error.
+ * Fetch wrapper. Terima `token` langsung, headers longgar (Record<string, string>).
+ * Entry undefined akan di-filter sebelum dikirim ke fetch().
  */
 export async function apiFetch<T>(
   path: string,
-  options?: Omit<RequestInit, 'headers'> & { headers?: LooseHeaders; token?: string | null },
+  options?: Omit<RequestInit, 'headers'> & { headers?: Record<string, string>; token?: string | null },
 ): Promise<T> {
   const { token, headers, ...rest } = options ?? {};
 
-  const mergedHeaders: LooseHeaders = {
+  // Build headers: skip entry undefined, gabung token + custom headers
+  const mergedHeaders: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...headers,
@@ -146,7 +138,8 @@ export const createOrder = (token: string | null | undefined, data: { address_id
 export const getMyOrders = (token?: string | null, page = 1, limit = 20) =>
   apiFetch<{ total: number; page: number; limit: number; orders: Order[] }>(`/api/orders?page=${page}&limit=${limit}`, { token });
 
-export const getMyOrderById = (token?: string | null, id: string) =>
+// FIX: swap parameter order — id (required) dulu, token (optional) belakangan
+export const getMyOrderById = (id: string, token?: string | null) =>
   apiFetch<{ order: Order }>(`/api/orders/${id}`, { token });
 
 /* ===================== PROFILE ===================== */
