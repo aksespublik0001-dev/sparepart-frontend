@@ -1,0 +1,142 @@
+.admin-shell {
+  --bg: #0a0e13;
+  --surface: #10161f;
+  --surface2: #161f2b;
+  --line: #243247;
+  --line2: #31435c;
+  --text: #eaf1f8;
+  --muted: #9db0c6;
+  --amber: #ffb020;
+  --amber2: #ff7a1a;
+  --red: #ff4d5e;
+  --blue: #3d9bff;
+  --green: #3ddc84;
+  --violet: #b07cff;
+  --teal: #2dd4bf;
+
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 8% -10%, rgba(255, 176, 32, 0.09), transparent 60%),
+    radial-gradient(700px 380px at 100% 0%, rgba(61, 155, 255, 0.07), transparent 60%),
+    linear-gradient(rgba(36, 50, 71, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(36, 50, 71, 0.28) 1px, transparent 1px),
+    var(--bg);
+  background-size: auto, auto, 44px 44px, 44px 44px, auto;
+  color: var(--text);
+  font-feature-settings: 'ss01';
+}
+
+.admin-shell ::selection { background: rgba(255, 176, 32, 0.35); }
+
+.admin-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+.admin-shell ::-webkit-scrollbar-track { background: var(--surface); }
+.admin-shell ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--amber), var(--amber2));
+  border-radius: 8px;
+  border: 2px solid var(--surface);
+}
+.admin-shell ::-webkit-scrollbar-thumb:hover { background: var(--amber); }
+.admin-shell * { scrollbar-width: thin; scrollbar-color: var(--amber2) var(--surface); }
+
+.admin-shell :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
+
+.hazard {
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 10px, #0a0e13 10px 20px);
+}
+
+.a-card {
+  background: linear-gradient(180deg, var(--surface2), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.a-input, .a-select, .a-textarea {
+  width: 100%;
+  background: #0c1219;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.a-input:focus, .a-select:focus, .a-textarea:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.18);
+  outline: none;
+}
+.a-select option { background: var(--surface); color: var(--text); }
+.a-input::placeholder, .a-textarea::placeholder { color: #64788f; }
+
+.a-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600;
+  border: 1px solid var(--line2); background: var(--surface2); color: var(--text);
+  cursor: pointer; transition: transform 0.12s, box-shadow 0.15s, background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.a-btn:hover { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 176, 32, 0.12); }
+.a-btn:active { transform: scale(0.97); }
+.a-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.a-btn-primary {
+  background: linear-gradient(135deg, var(--amber), var(--amber2));
+  border-color: transparent; color: #1a1206;
+  box-shadow: 0 6px 18px rgba(255, 122, 26, 0.35);
+}
+.a-btn-primary:hover { box-shadow: 0 8px 26px rgba(255, 122, 26, 0.5); border-color: transparent; }
+.a-btn-danger { background: rgba(255, 77, 94, 0.12); border-color: rgba(255, 77, 94, 0.5); color: #ff8b96; }
+.a-btn-danger:hover { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255, 77, 94, 0.15); }
+.a-btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.a-btn-ghost:hover { color: var(--text); border-color: var(--line2); box-shadow: none; }
+.a-btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }
+
+.a-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  border: 1px solid var(--line2); background: var(--surface2); color: var(--muted);
+  cursor: pointer; transition: all 0.15s;
+}
+.a-chip:hover { color: var(--text); border-color: var(--amber); }
+.a-chip-on { background: rgba(255, 176, 32, 0.14); border-color: var(--amber); color: var(--amber); }
+
+.a-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.a-table th {
+  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line);
+  background: rgba(12, 18, 25, 0.6); position: sticky; top: 0; z-index: 1;
+}
+.a-table td { padding: 12px 14px; border-bottom: 1px solid rgba(36, 50, 71, 0.55); vertical-align: middle; }
+.a-table tbody tr { transition: background 0.12s; cursor: pointer; }
+.a-table tbody tr:hover { background: rgba(255, 176, 32, 0.05); }
+
+.mono { font-family: var(--font-geist-mono), ui-monospace, monospace; letter-spacing: 0.02em; }
+
+.led { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.led-live { background: var(--green); box-shadow: 0 0 8px var(--green); animation: ledpulse 1.6s infinite; }
+.led-warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: ledpulse 1.2s infinite; }
+.led-off { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+@keyframes ledpulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes slideRight { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slideLeft { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes popIn { from { transform: scale(0.94) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toastIn { from { transform: translateY(16px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+
+.fade-up { animation: fadeUp 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.drawer-in { animation: slideLeft 0.28s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.modal-in { animation: popIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.toast-in { animation: toastIn 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface2) 25%, #1d2836 50%, var(--surface2) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell *, .admin-shell *::before, .admin-shell *::after { animation: none !important; transition: none !important; }
+}
