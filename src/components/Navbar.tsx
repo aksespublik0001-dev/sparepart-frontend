@@ -23,7 +23,7 @@ export function Navbar() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-amber-700 font-bold text-white shadow-[0_0_10px_rgba(194,65,12,0.55)] transition group-hover:shadow-[0_0_16px_rgba(217,119,6,0.75)]">
               S
             </div>
-            <span className="text-xl font-bold tracking-tight text-white">SparepartKu</span>
+            <span className="text-lg font-bold tracking-tight text-white sm:text-xl">SparepartKu</span>
           </Link>
 
           <div className="hidden items-center space-x-6 md:flex">
@@ -98,7 +98,7 @@ export function Navbar() {
                       className="group flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-300/60"
                     >
                       <UserRound size={15} className="text-slate-400 transition group-hover:text-amber-300" />
-                      Masuk
+                      <span className="hidden sm:inline">Masuk</span>
                     </Link>
                     <span className="h-5 w-px bg-white/20" aria-hidden="true" />
                     <Link href="/register">
