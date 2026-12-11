@@ -17,12 +17,12 @@ export function ProductCard({ product }: ProductCardProps) {
   const isAdmin = auth?.user?.role === 'admin';
   return (
     <Card className="flex h-full flex-col overflow-hidden border-[#E7E0D6] bg-[#FFFDFA] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F59E0B]/70 hover:shadow-[0_18px_38px_-20px_rgba(13,43,78,0.45)]">
-      <Link href={`/products/${product.id}`} className="group block aspect-[4/3] overflow-hidden bg-[#F1ECE4]">
+      <Link href={`/products/${product.id}`} className="group block overflow-hidden bg-[#F1ECE4]">
         {product.image_url ? (
           <img
             src={absUrl(product.image_url)}
             alt={product.name}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-32 w-full object-cover sm:h-full sm:aspect-[4/3] transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-4xl">🔧</div>
@@ -37,7 +37,7 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
 
         <Link href={`/products/${product.id}`} className="mb-1 block">
-          <h3 className="line-clamp-2 min-h-[2.5rem] font-semibold text-[#0B1F33] transition hover:text-[#B45309]">
+          <h3 className="line-clamp-2 min-h-[2.5rem] text-sm sm:text-base font-semibold text-[#0B1F33] transition hover:text-[#B45309]">
             {product.name}
           </h3>
         </Link>

@@ -67,7 +67,7 @@ export function AddToCartButton({ product }: { product: ProductForCart }) {
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
+      <div className="hidden sm:flex items-center justify-between gap-2">
         <span className="text-xs text-[#78716C]">Jumlah</span>
         <div className="flex items-center rounded-md border border-[#D8CFC2] bg-white">
           <button type="button" aria-label="Kurangi" onClick={() => setQty((q) => Math.max(1, q - 1))} className="flex h-7 w-7 items-center justify-center text-[#57534E] transition hover:bg-[#FDF3E7] hover:text-[#B45309]">
@@ -84,19 +84,19 @@ export function AddToCartButton({ product }: { product: ProductForCart }) {
         <button
           type="button"
           onClick={handleAdd}
-          className={`flex h-10 flex-1 items-center justify-center gap-2 rounded-md text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-amber-400/50 ${
+          className={`flex h-10 sm:h-10 w-full sm:flex-1 items-center justify-center gap-2 rounded-md text-sm font-semibold text-white shadow-sm transition focus:outline-none focus:ring-2 focus:ring-amber-400/50 ${
             added ? 'bg-green-600 hover:bg-green-600' : 'bg-orange-700 hover:bg-orange-800 active:bg-orange-900'
           }`}
         >
           {added ? <Check size={15} /> : <ShoppingCart size={15} />}
-          {added ? 'Ditambahkan' : inCart ? `Tambah (${inCart.quantity} di keranjang)` : 'Tambah ke Keranjang'}
+          {added ? '✓ Ditambahkan' : inCart ? `${inCart.quantity} di keranjang` : '🛒 Tambah'}
         </button>
         <button
           type="button"
           onClick={toggleWish}
           aria-label={wished ? 'Hapus dari wishlist' : 'Simpan ke wishlist'}
           title={wished ? 'Hapus dari wishlist' : 'Simpan ke wishlist'}
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition ${
+          className={`hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition ${
             wished ? 'border-pink-300 bg-pink-50 text-pink-600' : 'border-[#D8CFC2] bg-white text-[#A8A29E] hover:border-pink-300 hover:text-pink-500'
           }`}
         >

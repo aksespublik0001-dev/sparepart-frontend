@@ -64,22 +64,22 @@ export function ProductFilters({ categories, brands, current }: ProductFiltersPr
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <select name="category_id" defaultValue={current.category_id || ''} className={selectCls}>
+        <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 sm:flex-none">
+          <select name="category_id" defaultValue={current.category_id || ''} className={`${selectCls} min-w-[140px] sm:min-w-0`}>
             <option value="">Semua Kategori</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>{cat.name}</option>
             ))}
           </select>
 
-          <select name="brand_id" defaultValue={current.brand_id || ''} className={selectCls}>
+          <select name="brand_id" defaultValue={current.brand_id || ''} className={`${selectCls} min-w-[140px] sm:min-w-0`}>
             <option value="">Semua Brand</option>
             {brands.map((brand) => (
               <option key={brand.id} value={brand.id}>{brand.name}</option>
             ))}
           </select>
 
-          <select name="sort" defaultValue={current.sort || ''} className={selectCls}>
+          <select name="sort" defaultValue={current.sort || ''} className={`${selectCls} min-w-[140px] sm:min-w-0`}>
             <option value="">Terbaru</option>
             <option value="price_asc">Harga Termurah</option>
             <option value="price_desc">Harga Tertinggi</option>
