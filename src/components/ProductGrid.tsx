@@ -6,7 +6,7 @@ import { getCategoryIcon } from '@/lib/categoryIcons';
 import { API_BASE, formatRupiah, type Product } from '@/lib/api';
 import { useCart } from '@/lib/cart';
 
-const absUrl = (u?: string | null) => (u ? `${API_BASE}${u}` : '');
+const absUrl = (u?: string | null) => (!u ? '' : u.startsWith('http') ? u : `${API_BASE}${u}`);
 
 function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
   const cart = useCart();

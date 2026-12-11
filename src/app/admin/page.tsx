@@ -20,7 +20,7 @@ const arr = (res: any, key: string) => (Array.isArray(res) ? res : Array.isArray
 const addrLine = (a: any) => a ? [a.address, a.city, a.province, a.postal_code].filter(Boolean).join(', ') : '';
 const isFinalStatus = (s: string) => s === 'cancelled' || s === 'delivered';
 const canPrintLabel = (s: string) => s === 'paid';
-const absUrl = (u?: string | null) => (u ? `${API_BASE}${u}` : '');
+const absUrl = (u?: string | null) => (!u ? '' : u.startsWith('http') ? u : `${API_BASE}${u}`);
 
 const ADVANCE_FLOW: Record<string, string[]> = { pending: ['paid'], paid: ['shipped'], shipped: ['delivered'], delivered: [], cancelled: [] };
 const SM: Record<string, [string, string, string]> = {

@@ -3,7 +3,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { API_BASE, formatRupiah, type Product } from '@/lib/api';
 import { AddToCartButton } from '@/components/AddToCartButton';
 
-const absUrl = (u?: string | null) => (u ? `${API_BASE}${u}` : '');
+const absUrl = (u?: string | null) => (!u ? '' : u.startsWith('http') ? u : `${API_BASE}${u}`);
 
 interface ProductCardProps {
   product: Product;
