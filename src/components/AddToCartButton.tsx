@@ -89,7 +89,7 @@ export function AddToCartButton({ product }: { product: ProductForCart }) {
           }`}
         >
           {added ? <Check size={15} /> : <ShoppingCart size={15} />}
-          {added ? '✓ Ditambahkan' : inCart ? `${inCart.quantity} di keranjang` : '🛒 Tambah'}
+          {added ? '✓ Ditambahkan' : inCart ? `${inCart.quantity} di keranjang` : 'Tambah'}
         </button>
         <button
           type="button"
