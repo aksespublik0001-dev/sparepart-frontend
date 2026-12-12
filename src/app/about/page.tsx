@@ -30,7 +30,7 @@ export default function AboutPage() {
           </p>
 
           <p className="mx-auto mt-6 max-w-xl text-base font-medium leading-relaxed text-gray-500 sm:text-lg">
-            Sparepart original berkualitas untuk mobil &amp; motor, dengan harga
+            Sparepart berkualitas untuk mobil dengan harga
             bersahabat dan pengiriman ke seluruh Indonesia.
           </p>
         </section>
