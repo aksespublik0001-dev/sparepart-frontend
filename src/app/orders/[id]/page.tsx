@@ -89,7 +89,7 @@ export default function OrderDetailPage() {
       ? `city_id=${a.city_id}`
       : `province=${encodeURIComponent(a.province ?? '')}&city=${encodeURIComponent(a.city ?? '')}`;
     apiFetch<any>(`/api/regions/coverage?${qs}`)
-      .then((r) => setRates((r.rates ?? []).filter((x: any) => x.courier?.is_active)))
+      .then((r) => setRates((r.rates ?? []).filter((x: any) => x.couriers?.is_active)))
       .catch(() => setRates([]));
   }, [order?.addresses?.city_id, order?.addresses?.city]);
 
@@ -103,12 +103,12 @@ export default function OrderDetailPage() {
   const cheapestRate = rates.length
     ? rates.reduce((b: any, x: any) => (Number(x.price_per_kg) < Number(b.price_per_kg) ? x : b), rates[0])
     : null;
-  const selectedRate = rates.find((rt: any) => rt.courier?.id === order?.couriers?.id) ?? null;
-  const currentInRates = rates.some((rt: any) => rt.courier?.id === order?.couriers?.id);
+  const selectedRate = rates.find((rt: any) => rt.couriers?.id === order?.couriers?.id) ?? null;
+  const currentInRates = rates.some((rt: any) => rt.couriers?.id === order?.couriers?.id);
 
   const etaDate = useMemo(() => {
     if (!order?.couriers || !order?.created_at) return null;
-    const rate = rates.find((r: any) => r.courier?.id === order.couriers.id);
+    const rate = rates.find((r: any) => r.couriers?.id === order.couriers.id);
     const days = rate ? Number(rate.eta_days) : 3;
     const d = new Date(order.created_at);
     d.setDate(d.getDate() + days);
