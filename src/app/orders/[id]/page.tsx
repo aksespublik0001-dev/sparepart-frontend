@@ -175,6 +175,19 @@ export default function OrderDetailPage() {
     }
   };
 
+  const copyResi = async () => {
+    try {
+      await navigator.clipboard.writeText(order.tracking_number);
+      setCopied('resi');
+      setNotice('Nomor resi tersalin ke clipboard.');
+      setTimeout(() => setCopied((c) => (c === 'resi' ? '' : c)), 1600);
+      setTimeout(() => setNotice(''), 3000);
+    } catch {
+      setNotice('Browser menolak akses clipboard. Salin manual: ' + order.tracking_number);
+      setTimeout(() => setNotice(''), 4000);
+    }
+  };
+
   const confirmPayment = async () => {
     setConfirming(true);
     setError('');
@@ -373,7 +386,18 @@ export default function OrderDetailPage() {
                     {order.tracking_number && (
                       <div className="flex justify-between">
                         <span className="text-gray-600">Nomor Resi</span>
-                        <span className="font-mono font-bold text-violet-700">{order.tracking_number}</span>
+                        <button
+                          onClick={copyResi}
+                          className="group inline-flex items-center gap-1.5 font-mono font-bold text-violet-700 transition hover:text-blue-700"
+                          title="Klik untuk salin nomor resi"
+                        >
+                          {order.tracking_number}
+                          {copied === 'resi' ? (
+                            <Check size={13} className="text-green-600" />
+                          ) : (
+                            <Copy size={13} className="text-gray-400 transition group-hover:text-blue-600" />
+                          )}
+                        </button>
                       </div>
                     )}
                     {etaDate && (
