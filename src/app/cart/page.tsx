@@ -62,19 +62,19 @@ export default function CartPage() {
       ? `city_id=${address.city_id}`
       : `province=${encodeURIComponent(address.province ?? '')}&city=${encodeURIComponent(address.city ?? '')}`;
     apiFetch<any>(`/api/regions/coverage?${qs}`, { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => setRates((r.rates ?? []).filter((x: any) => x.courier?.is_active)))
+      .then((r) => setRates((r.rates ?? []).filter((x: any) => x.couriers?.is_active)))
       .catch(() => setRates([]));
   }, [address, token]);
 
   const cheapest = rates.length
     ? rates.reduce((b: any, x: any) => (Number(x.price_per_kg) < Number(b.price_per_kg) ? x : b), rates[0])
     : null;
-  const selectedRate = rates.find((r: any) => r.courier?.id === courierId) ?? cheapest ?? null;
+  const selectedRate = rates.find((r: any) => r.couriers?.id === courierId) ?? cheapest ?? null;
 
   useEffect(() => {
     if (!rates.length) { setCourierId(''); return; }
-    if (!rates.some((r: any) => r.courier?.id === courierId)) {
-      setCourierId(cheapest?.courier?.id ?? '');
+    if (!rates.some((r: any) => r.couriers?.id === courierId)) {
+      setCourierId(cheapest?.couriers?.id ?? '');
     }
   }, [rates, courierId, cheapest]);
 
@@ -220,7 +220,7 @@ export default function CartPage() {
                       {rates.map((rt: any) => (
                         <option key={rt.id} value={rt.courier?.id}>
                           {rt.courier?.name} · {formatRupiah(rt.price_per_kg)}/kg · {rt.eta_days} hari · ongkir {formatRupiah(kg * Number(rt.price_per_kg))}
-                          {cheapest && rt.courier?.id === cheapest.courier?.id ? ' (termurah)' : ''}
+                          {cheapest && rt.courier?.id === cheapest.couriers?.id ? ' (termurah)' : ''}
                         </option>
                       ))}
                     </select>
@@ -287,8 +287,8 @@ export default function CartPage() {
                     {selectedRate ? (
                       <>
                         <p className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                          {selectedRate.courier?.name}
-                          {cheapest && selectedRate.courier?.id === cheapest.courier?.id && (
+                          {selectedRate.couriers?.name}
+                          {cheapest && selectedRate.couriers?.id === cheapest.couriers?.id && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">
                               TERMURAH
                             </span>
