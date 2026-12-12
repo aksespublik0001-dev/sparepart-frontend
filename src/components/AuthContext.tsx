@@ -1,6 +1,5 @@
 'use client';
 
-import { clearCart } from '@/lib/cart';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { getMe } from '@/lib/api';
 import { getUser, setUser, setToken, clearAuth, getToken } from '@/lib/auth';
@@ -31,11 +30,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(token);
     setUser(u);
     setUserState(u);
+    if (typeof window !== 'undefined') localStorage.setItem('sparepart_active_user', u.id);
   };
 
   const logout = () => {
     clearAuth();
-    clearCart();
+    if (typeof window !== 'undefined') localStorage.removeItem('sparepart_active_user');
     setUserState(null);
     if (typeof window !== 'undefined') window.location.href = "/";
   };
