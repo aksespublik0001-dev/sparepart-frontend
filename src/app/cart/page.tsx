@@ -91,7 +91,7 @@ export default function CartPage() {
         headers: { Authorization: `Bearer ${token}` },
         body: JSON.stringify({
           address_id: address.id,
-          courier_id: selectedRate.courier.id,
+          courier_id: selectedRate.couriers.id,
           items: cart.map((i) => ({ product_id: i.product_id, quantity: i.quantity })),
         }),
       });
