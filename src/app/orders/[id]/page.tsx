@@ -323,9 +323,9 @@ export default function OrderDetailPage() {
                         <option value={order.couriers.id}>{order.couriers?.name ?? 'Kurir saat ini'} (kurir lama)</option>
                       )}
                       {rates.map((rt: any) => (
-                        <option key={rt.id} value={rt.courier?.id}>
-                          {rt.courier?.name} · {formatRupiah(rt.price_per_kg)}/kg · {rt.eta_days} hari · ongkir {formatRupiah(kg * Number(rt.price_per_kg))}
-                          {cheapestRate && rt.courier?.id === cheapestRate.courier?.id ? ' (termurah)' : ''}
+                        <option key={rt.id} value={rt.couriers?.id}>
+                          {rt.couriers?.name} · {formatRupiah(rt.price_per_kg)}/kg · {rt.eta_days} hari · ongkir {formatRupiah(kg * Number(rt.price_per_kg))}
+                          {cheapestRate && rt.couriers?.id === cheapestRate.couriers?.id ? ' (termurah)' : ''}
                         </option>
                       ))}
                     </select>
