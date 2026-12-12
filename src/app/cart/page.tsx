@@ -20,6 +20,7 @@ export default function CartPage() {
 
   const [address, setAddress] = useState<any>(null);
   const [rates, setRates] = useState<any[]>([]);
+  const [loadingRates, setLoadingRates] = useState(false);
   const [courierId, setCourierId] = useState('');
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
@@ -214,7 +215,8 @@ export default function CartPage() {
                       value={courierId}
                       onChange={(e) => setCourierId(e.target.value)}
                     >
-                      {!selectedRate && <option value="">Memuat kurir…</option>}
+                      {loadingRates && <option value="">Memuat kurir…</option>}
+                      {!loadingRates && rates.length === 0 && <option value="" disabled>Tidak ada kurir untuk kota ini</option>}
                       {rates.map((rt: any) => (
                         <option key={rt.id} value={rt.courier?.id}>
                           {rt.courier?.name} · {formatRupiah(rt.price_per_kg)}/kg · {rt.eta_days} hari · ongkir {formatRupiah(kg * Number(rt.price_per_kg))}
