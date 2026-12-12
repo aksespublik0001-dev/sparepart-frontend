@@ -24,7 +24,6 @@ const SM: Record<string, [string, string]> = {
   cancelled: ['DIBATALKAN', 'bg-red-100 text-red-800'],
 };
 
-/** Format tanggal — terima string ISO atau Date object. */
 const tgl = (iso: string | Date) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
     typeof iso === 'string' ? new Date(iso) : iso,
@@ -499,7 +498,7 @@ export default function OrderDetailPage() {
                     Paket Anda sedang dalam pengiriman. Setelah barang sampai, silakan tekan tombol di bawah untuk menandai order sebagai selesai.
                   </p>
                   <Button
-                    className="w-full"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
                     onClick={() => setConfirmReceiveOpen(true)}
                     disabled={receiving}
                   >
@@ -672,7 +671,7 @@ export default function OrderDetailPage() {
             </p>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setConfirmReceiveOpen(false)} disabled={receiving}>Batal</Button>
-              <Button className="bg-green-600 hover:bg-green-700" onClick={confirmReceived} disabled={receiving}>
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={confirmReceived} disabled={receiving}>
                 {receiving ? (<><Loader2 size={16} className="mr-2 animate-spin" />Memproses…</>) : 'Ya, Paket Sudah Diterima'}
               </Button>
             </div>

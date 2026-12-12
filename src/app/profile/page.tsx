@@ -263,7 +263,7 @@ function ProfileInner() {
                       <div className="space-y-1"><Label>Email</Label><Input type="email" value={pf.email} onChange={(e) => setPf({ ...pf, email: e.target.value })} placeholder="nama@email.com" /></div>
                       <div className="flex justify-end gap-2">
                         <Button variant="ghost" className="text-gray-700" onClick={() => setEditOpen(false)}>Batal</Button>
-                        <Button onClick={saveProfile} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Simpan'}</Button>
+                        <Button className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={saveProfile} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Simpan'}</Button>
                       </div>
                     </div>
                   )}
@@ -275,7 +275,7 @@ function ProfileInner() {
                       <div className="space-y-1"><Label>Ulangi password baru</Label><Input type="password" value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} /></div>
                       <div className="flex justify-end gap-2">
                         <Button variant="ghost" className="text-gray-700" onClick={() => setPwOpen(false)}>Batal</Button>
-                        <Button onClick={savePassword} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Ganti password'}</Button>
+                        <Button className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={savePassword} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Ganti password'}</Button>
                       </div>
                     </div>
                   )}
@@ -303,7 +303,7 @@ function ProfileInner() {
 
               {!bankOpen ? (
                 <Button variant={hasBank ? 'outline' : 'default'} size="sm"
-                  className={hasBank ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100' : ''}
+                  className={hasBank ? 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100' : 'bg-blue-600 hover:bg-blue-700 text-white border-blue-600'}
                   onClick={() => { setBank({ bank_name: me?.bank_name ?? '', bank_account: me?.bank_account ?? '', account_holder: me?.account_holder ?? '' }); setBankOpen(true); }}>
                   {hasBank ? <><Pencil size={14} /> Ubah rekening</> : <><Plus size={14} /> Isi rekening</>}
                 </Button>
@@ -314,7 +314,7 @@ function ProfileInner() {
                   <div className="space-y-1"><Label>Nama pemilik rekening</Label><Input value={bank.account_holder} onChange={(e) => setBank({ ...bank, account_holder: e.target.value })} placeholder="Siti Aminah" /></div>
                   <div className="flex justify-end gap-2">
                     <Button variant="ghost" className="text-gray-700" onClick={() => setBankOpen(false)}>Batal</Button>
-                    <Button onClick={saveBank} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Simpan rekening'}</Button>
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={saveBank} disabled={busy}><Save size={14} /> {busy ? 'Menyimpan…' : 'Simpan rekening'}</Button>
                   </div>
                 </div>
               )}
@@ -351,7 +351,7 @@ function ProfileInner() {
               <div className="flex items-center justify-between gap-3 mb-3">
                 <h2 className="font-bold text-gray-900 flex items-center gap-2"><MapPin size={16} className="text-blue-600" /> Alamat Pengiriman</h2>
                 {!addrForm && (
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => { setAddrEditId(null); setAddrForm({ ...emptyAddr }); }}>
+                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={() => { setAddrEditId(null); setAddrForm({ ...emptyAddr }); }}>
                     <Plus size={14} /> Tambah alamat
                   </Button>
                 )}
@@ -363,7 +363,7 @@ function ProfileInner() {
                 <div className="text-center py-10 border border-dashed border-gray-300 rounded-lg">
                   <MapPin size={32} className="mx-auto text-gray-300 mb-3" />
                   <p className="text-sm text-gray-500 mb-4">Belum ada alamat tersimpan.</p>
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => { setAddrEditId(null); setAddrForm({ ...emptyAddr }); }}><Plus size={14} /> Tambah alamat pertama</Button>
+                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={() => { setAddrEditId(null); setAddrForm({ ...emptyAddr }); }}><Plus size={14} /> Tambah alamat pertama</Button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -408,7 +408,7 @@ function ProfileInner() {
                   </div>
                   <div className="flex justify-end gap-2 mt-4">
                     <Button variant="ghost" className="text-gray-700" onClick={() => { setAddrForm(null); setAddrEditId(null); }}>Batal</Button>
-                    <Button onClick={saveAddress} disabled={busy}>
+                    <Button className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600" onClick={saveAddress} disabled={busy}>
                       <Check size={15} /> {busy ? 'Menyimpan…' : addrEditId ? 'Simpan perubahan' : 'Simpan alamat'}
                     </Button>
                   </div>
