@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import './theme.css';
 import { AuthProvider } from '@/components/AuthContext';
+import { Footer } from '@/components/Footer';
 
 // ✅ Paksa semua route render di runtime (tidak di-prerender saat build)
 export const dynamic = 'force-dynamic';
@@ -18,7 +19,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="id">
       <body className={inter.className}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+        {children}
+        <Footer />
+      </AuthProvider>
       </body>
     </html>
   );
