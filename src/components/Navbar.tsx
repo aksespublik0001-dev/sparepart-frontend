@@ -5,6 +5,7 @@ import { UserRound, Package, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/AuthContext';
 import { useCart } from '@/lib/cart';
+import { StoreLogo } from './StoreLogo';
 
 export function Navbar() {
   const auth = useAuth();
@@ -20,10 +21,7 @@ export function Navbar() {
       <nav className="sticky top-0 z-50 w-full border-b border-white/10 bg-gradient-to-r from-[#081C33] via-[#0D2B4E] to-[#123A66] text-white shadow-[0_2px_14px_rgba(8,28,51,0.45)]">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href={isAdmin ? '/admin' : '/'} className="group flex items-center space-x-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-amber-700 font-bold text-white shadow-[0_0_10px_rgba(194,65,12,0.55)] transition group-hover:shadow-[0_0_16px_rgba(217,119,6,0.75)]">
-              S
-            </div>
-            <span className="text-lg font-bold tracking-tight text-white sm:text-xl">SparepartKu</span>
+            <StoreLogo size="xl" />
           </Link>
 
           <div className="hidden items-center space-x-6 md:flex">

@@ -564,6 +564,7 @@ export default function AdminPage() {
           <Link href="/admin/dashboard" className="mp-ib" title="Dashboard" aria-label="Dashboard"><LayoutDashboard size={15} /></Link>
           <Link href="/admin/wilayah" className="mp-ib" title="Master Wilayah & Kurir per Kota" aria-label="Master Wilayah"><MapIcon size={15} /></Link>
           <Link href="/admin/pembayaran" className="mp-ib" title="Metode Pembayaran" aria-label="Metode Pembayaran"><CreditCard size={15} /></Link>
+          <Link href="/admin/settings" className="mp-item" style={{ marginTop: 2 }}><span className="mp-no"><Store size={11} /></span><Store size={15} /><span>Pengaturan Toko</span></Link>
           <Link href="/" className="mp-ib" title="Lihat toko" aria-label="Lihat toko"><Store size={15} /></Link>
           <button className="mp-ib" title="Logout" onClick={logout} aria-label="Logout"><LogOut size={15} /></button>
         </div>

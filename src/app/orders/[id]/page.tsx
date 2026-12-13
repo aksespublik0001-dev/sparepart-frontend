@@ -223,7 +223,8 @@ export default function OrderDetailPage() {
     }
   };
 
-  const printInvoice = () => window.print();
+  // ✅ FIX: buka halaman print khusus (tanpa navbar/footer) di tab baru
+  const printInvoice = () => window.open(`/orders/${id}/print`, '_blank');
 
   if (!order) {
     return (

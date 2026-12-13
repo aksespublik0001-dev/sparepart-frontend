@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/components/AuthContext';
+import { getStoreSettings } from '@/lib/storeSettings';
 
 const inputCls =
   'h-11 w-full rounded-lg border border-[#D8CFC2] bg-white pl-10 pr-3 text-sm text-[#1C1917] placeholder:text-[#A8A29E] transition focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-400/40';
@@ -20,6 +21,15 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [storeName, setStoreName] = useState('SparepartKu');
+  const [logoUrl, setLogoUrl] = useState('');
+
+  useEffect(() => {
+    getStoreSettings().then((s) => {
+      setStoreName(s.store_name || 'SparepartKu');
+      setLogoUrl(s.logo_url);
+    });
+  }, []);
 
   const isEmail = identifier.includes('@');
 
@@ -66,10 +76,14 @@ export default function LoginPage() {
         <div className="overflow-hidden rounded-2xl border border-[#E7E0D6] bg-[#FFFDFA] shadow-[0_24px_60px_-30px_rgba(13,43,78,0.45)]">
           <div className="bg-gradient-to-r from-[#081C33] via-[#0D2B4E] to-[#123A66] px-8 py-6">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-amber-700 text-lg font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
-                S
-              </div>
-              <h1 className="text-2xl font-bold tracking-tight text-white">Masuk ke SparepartKu</h1>
+              {logoUrl ? (
+                <img src={logoUrl} alt={storeName} className="h-10 w-10 rounded-lg object-contain" />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-amber-700 text-lg font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
+                  {storeName.charAt(0)}
+                </div>
+              )}
+              <h1 className="text-2xl font-bold tracking-tight text-white">Masuk ke {storeName}</h1>
             </div>
             <div className="mt-4 h-[2px] w-full bg-gradient-to-r from-orange-600 via-amber-400 to-orange-700" />
           </div>

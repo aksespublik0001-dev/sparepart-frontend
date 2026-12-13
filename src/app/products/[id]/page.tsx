@@ -1,9 +1,9 @@
 import { Navbar } from '@/components/Navbar';
 import { AddToCartButton } from '@/components/AddToCartButton';
-import { formatRupiah, apiFetch } from '@/lib/api';
+import { formatRupiah, apiFetch, API_BASE } from '@/lib/api';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-
+import { Wrench } from 'lucide-react';
 
 interface ProductDetail {
   id: string;
@@ -12,6 +12,7 @@ interface ProductDetail {
   price: number;
   weight: number;
   is_active: boolean;
+  image_url: string | null;
   brands: { id: string; name: string } | null;
   categories: { id: string; name: string } | null;
   product_vehicles: {
@@ -64,6 +65,12 @@ export default async function ProductDetailPage({
     vehiclesByBrand[brandName].push(pv);
   });
 
+  const imageUrl = product.image_url
+    ? product.image_url.startsWith('http')
+      ? product.image_url
+      : `${API_BASE}${product.image_url}`
+    : null;
+
   return (
     <div className="min-h-screen bg-gray-50">
       <Navbar />
@@ -84,8 +91,20 @@ export default async function ProductDetailPage({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-white rounded-lg border aspect-square flex items-center justify-center">
-            <span className="text-9xl">🔧</span>
+          {/* GAMBAR PRODUK */}
+          <div className="bg-white rounded-lg border flex items-center justify-center overflow-hidden h-[320px] sm:h-[380px] lg:h-[440px]">
+            {imageUrl ? (
+              <img
+                src={imageUrl}
+                alt={product.name}
+                className="w-full h-full object-contain p-4"
+              />
+            ) : (
+              <div className="flex flex-col items-center gap-3 text-gray-300">
+                <Wrench className="w-20 h-20" strokeWidth={1} />
+                <p className="text-sm text-gray-400">Foto belum tersedia</p>
+              </div>
+            )}
           </div>
 
           <div>
@@ -157,14 +176,6 @@ export default async function ProductDetailPage({
                 </div>
               ))}
             </div>
-          </section>
-        )}
-
-        {product.product_vehicles.length === 0 && (
-          <section className="mt-12 bg-yellow-50 border border-yellow-200 rounded-lg p-6">
-            <p className="text-yellow-800">
-              ⚠️ Kompatibilitas kendaraan belum didaftarkan untuk produk ini.
-            </p>
           </section>
         )}
       </div>

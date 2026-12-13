@@ -1,4 +1,5 @@
 import { Navbar } from '@/components/Navbar';
+import { StoreLogoHero } from '@/components/StoreLogoHero';
 import { Store, Globe } from 'lucide-react';
 
 export const metadata = {
@@ -13,7 +14,8 @@ export default function AboutPage() {
 
       <main className="container mx-auto px-4 py-16 sm:py-24">
         <section className="mx-auto max-w-3xl text-center">
-          <span className="inline-block rounded-full border border-orange-200 bg-orange-50 px-5 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-orange-700">
+          <StoreLogoHero />
+          <span className="inline-block rounded-full border border-orange-200 bg-orange-50 px-5 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-orange-700 mt-6">
             Tentang Kami
           </span>
 
