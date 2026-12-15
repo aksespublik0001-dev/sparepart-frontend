@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { StoreLogoHero } from '@/components/StoreLogoHero';
-import { Store, Globe } from 'lucide-react';
+import { Store, Globe, ArrowLeft } from 'lucide-react';
 
 export const metadata = {
   title: 'Tentang Kami - Seagull Autopart',
@@ -13,6 +14,11 @@ export default function AboutPage() {
       <Navbar />
 
       <main className="container mx-auto px-4 py-16 sm:py-24">
+        {/* ===== TOMBOL BACK — SERAGAM DENGAN HALAMAN LAIN ===== */}
+        <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
+          <ArrowLeft size={14} /> Kembali
+        </Link>
+
         <section className="mx-auto max-w-3xl text-center">
           <StoreLogoHero />
           <span className="inline-block rounded-full border border-orange-200 bg-orange-50 px-5 py-1.5 text-sm font-bold uppercase tracking-[0.2em] text-orange-700 mt-6">
