@@ -11,6 +11,60 @@ const tgl = (iso: string | Date) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
     .format(typeof iso === 'string' ? new Date(iso) : iso);
 
+/* ===================================================================
+   FUNGSI TERBILANG — konversi angka ke teks Bahasa Indonesia
+   Mendukung hingga Triliun (999.999.999.999.999)
+   =================================================================== */
+function terbilang(n: number): string {
+  const num = Math.floor(Number(n) || 0);
+  if (num === 0) return 'Nol';
+
+  const satuan = [
+    '', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh',
+    'Delapan', 'Sembilan', 'Sepuluh', 'Sebelas',
+  ];
+
+  const tigaDigit = (x: number): string => {
+    let hasil = '';
+    const r = Math.floor(x / 100);
+    const sisa = x % 100;
+    if (r > 0) {
+      hasil += satuan[r] + ' Ratus';
+      if (sisa > 0) hasil += ' ';
+    }
+    if (sisa > 0) {
+      if (sisa < 12) hasil += satuan[sisa];
+      else if (sisa < 20) hasil += satuan[sisa - 10] + ' Belas';
+      else {
+        const p = Math.floor(sisa / 10);
+        const s = sisa % 10;
+        hasil += satuan[p] + ' Puluh';
+        if (s > 0) hasil += ' ' + satuan[s];
+      }
+    }
+    return hasil;
+  };
+
+  const kelipatan = ['', 'Ribu', 'Juta', 'Miliar', 'Triliun'];
+  const bagian: string[] = [];
+  let idx = 0;
+  let x = num;
+  while (x > 0 && idx < kelipatan.length) {
+    const seg = x % 1000;
+    if (seg > 0) {
+      if (idx === 1 && seg === 1) {
+        bagian.unshift('Seribu');
+      } else {
+        const t = tigaDigit(seg);
+        bagian.unshift(t + (kelipatan[idx] ? ' ' + kelipatan[idx] : ''));
+      }
+    }
+    x = Math.floor(x / 1000);
+    idx++;
+  }
+  return bagian.join(' ');
+}
+
 export default function PrintInvoicePage() {
   const { id } = useParams<{ id: string }>();
   const token = typeof window !== 'undefined' ? getToken() : null;
@@ -160,15 +214,29 @@ export default function PrintInvoicePage() {
           </tbody>
         </table>
 
-        {/* ===== RINGKASAN ===== */}
+        {/* ===== RINGKASAN + TERBILANG ===== */}
         <div className="mt-4 flex justify-end">
-          <div className="w-64 space-y-1 text-sm">
+          <div className="w-80 space-y-1 text-sm">
             <div className="flex justify-between"><span className="text-gray-600">Subtotal</span><span>{formatRupiah(order.subtotal)}</span></div>
             <div className="flex justify-between"><span className="text-gray-600">Ongkir</span><span>{formatRupiah(order.shipping_cost)}</span></div>
             <div className="flex justify-between border-t-2 border-gray-800 pt-1 text-base font-bold">
               <span>Total</span><span>{formatRupiah(order.total_amount)}</span>
             </div>
           </div>
+        </div>
+
+        {/* ===== TERBILANG ===== */}
+        <div className="mt-4 rounded border-2 border-gray-800 bg-gray-50 px-4 py-3">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Terbilang</p>
+          <p className="mt-0.5 text-sm italic font-semibold text-gray-900">
+            {terbilang(order.total_amount)} Rupiah
+          </p>
+        </div>
+
+        {/* ===== FOOTER ===== */}
+        <div className="mt-10 flex items-center justify-between border-t border-gray-300 pt-4 text-xs text-gray-500">
+          <p>Terima kasih atas kepercayaan Anda.</p>
+          <p className="font-mono">{order.order_number}</p>
         </div>
       </div>
     </div>
