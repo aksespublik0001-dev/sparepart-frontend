@@ -6,6 +6,7 @@ import {
   Tags, Package, Truck, Users, ClipboardList, Undo2, Plus, RefreshCw, Pencil, Power,
   Search, Eye, X, LogOut, Store, ShieldAlert, MapPin, Landmark, Ban, History, Lock, Printer,
   Map as MapIcon, CreditCard, LayoutDashboard, UserCheck, ClipboardList as ClipboardIcon,
+  ZoomIn, Settings,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { getToken } from '@/lib/auth';
@@ -53,7 +54,7 @@ const HEADS: Record<string, string[]> = {
   ekspedisi: ['No', 'Actions', 'Nama Kurir', 'Catatan'],
   customer: ['No', 'Actions', 'Nama', 'HP', 'Alamat', 'Email', 'Tgl Daftar', 'Order', 'Total Belanja'],
   order: ['No', 'Actions', 'No Order', 'Customer', 'Tanggal', 'Total', 'Status'],
-  retur: ['No', 'Actions', 'No Order', 'Customer', 'Alasan', 'Rekening Refund', 'Status', 'Nominal Refund'],
+  retur: ['No', 'Actions', 'No Order', 'Customer', 'Item Retur', 'Alasan', 'Rekening Refund', 'Status', 'Nominal Refund'],
 };
 
 const cancelDisabled = (s: string) => s !== 'pending' && s !== 'paid';
@@ -141,6 +142,13 @@ const css = `
 .mp-mono{font-family:ui-monospace,Consolas,monospace}
 .mp-sk{background:linear-gradient(90deg,var(--p2) 25%,#454545 50%,var(--p2) 75%);background-size:800px 100%;animation:mpK 1.3s infinite linear;border-radius:4px;height:14px}
 @keyframes mpK{from{background-position:-400px 0}to{background-position:400px 0}}
+.mp-photo-thumb{position:relative;overflow:hidden;border-radius:8px;cursor:pointer}
+.mp-photo-thumb img{display:block;width:120px;height:120px;object-fit:cover;transition:transform .25s}
+.mp-photo-thumb:hover img{transform:scale(1.05)}
+.mp-photo-thumb .mp-photo-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0);transition:background .2s}
+.mp-photo-thumb:hover .mp-photo-overlay{background:rgba(0,0,0,.55)}
+.mp-photo-thumb .mp-photo-overlay svg{opacity:0;transform:scale(.7);transition:opacity .2s,transform .2s}
+.mp-photo-thumb:hover .mp-photo-overlay svg{opacity:1;transform:scale(1)}
 @media(max-width:900px){.mp-body{flex-direction:column}.mp-side{width:100%;position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.mp-profile{width:100%}.mp-item{width:auto}}
 `;
 
@@ -168,6 +176,7 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [form, setForm] = useState<{ kind: string; item: any } | null>(null);
   const [detail, setDetail] = useState<{ kind: 'order' | 'customer' | 'retur' | 'cancel'; item: any } | null>(null);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [ship, setShip] = useState('');
   const [resi, setResi] = useState('');
   const [selectedCourierId, setSelectedCourierId] = useState('');
@@ -428,6 +437,33 @@ export default function AdminPage() {
   const editBtn = (fn: () => void) => <button className="mp-edit" onClick={fn} aria-label="Edit"><Pencil size={14} /></button>;
   const eyeBtn = (fn: () => void) => <button className="mp-edit" onClick={fn} aria-label="Lihat detail"><Eye size={14} /></button>;
 
+  const renderReturnItemsSummary = (ret: any) => {
+    const items = Array.isArray(ret?.return_items) ? ret.return_items : [];
+    if (items.length === 0) return <span style={{ fontSize: 11, color: 'var(--mu)' }}>—</span>;
+    if (items.length === 1) {
+      return (
+        <span style={{ fontSize: 12 }}>
+          <strong>{items[0].product_name}</strong>
+          <span style={{ color: 'var(--mu)', marginLeft: 4 }}>({items[0].quantity}×)</span>
+        </span>
+      );
+    }
+    return (
+      <span style={{ fontSize: 12 }}>
+        <strong>{items.length} item</strong>
+        <span style={{ color: 'var(--mu)', marginLeft: 4 }}>({items.map((i: any) => i.product_name).join(', ').slice(0, 40)}{items.map((i: any) => i.product_name).join(', ').length > 40 ? '…' : ''})</span>
+      </span>
+    );
+  };
+
+  const getEvidencePhotos = (ret: any): string[] => {
+    if (Array.isArray(ret?.evidence_urls) && ret.evidence_urls.length > 0) {
+      return ret.evidence_urls.filter(Boolean).map(String);
+    }
+    if (ret?.evidence_url) return [String(ret.evidence_url)];
+    return [];
+  };
+
   const renderRows = () => {
     if (view === 'kategori') return rows.map((c, i) => (
       <tr key={c.id}>
@@ -498,12 +534,14 @@ export default function AdminPage() {
     });
     if (view === 'retur') return rows.map((x, i) => {
       const m = RM[x.status] ?? [x.status, 'rgba(181,181,181,.15)', '#b5b5b5'];
+      const openRetur = () => { setDetail({ kind: 'retur', item: x }); setRefund(String(x.refund_amount ?? 0)); setRetNote(x.notes ?? ''); };
       return (
         <tr key={x.id}>
           <td style={{ width: 40 }}>{no(i)}</td>
-          <td style={{ width: 110 }}>{eyeBtn(() => { setDetail({ kind: 'retur', item: x }); setRefund(String(x.refund_amount ?? 0)); setRetNote(x.notes ?? ''); })}</td>
+          <td style={{ width: 110 }}>{eyeBtn(openRetur)}</td>
           <td className="mp-mono" style={{ fontWeight: 700, color: 'var(--blue)' }}>{x.orders?.order_number ?? '—'}</td>
           <td>{x.users_returns_user_idTousers?.full_name ?? '—'}</td>
+          <td style={{ maxWidth: 260 }}>{renderReturnItemsSummary(x)}</td>
           <td style={{ maxWidth: 220, color: 'var(--mu)' }}><span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={x.reason}>{x.reason}</span></td>
           <td className="mp-mono" style={{ fontSize: 12 }}>{x.bank_name} · {x.bank_account}</td>
           <td><span className="mp-badge" style={{ background: m[1], color: m[2] }}>{m[0]}</span></td>
@@ -564,7 +602,7 @@ export default function AdminPage() {
           <Link href="/admin/dashboard" className="mp-ib" title="Dashboard" aria-label="Dashboard"><LayoutDashboard size={15} /></Link>
           <Link href="/admin/wilayah" className="mp-ib" title="Master Wilayah & Kurir per Kota" aria-label="Master Wilayah"><MapIcon size={15} /></Link>
           <Link href="/admin/pembayaran" className="mp-ib" title="Metode Pembayaran" aria-label="Metode Pembayaran"><CreditCard size={15} /></Link>
-          <Link href="/admin/settings" className="mp-item" style={{ marginTop: 2 }}><span className="mp-no"><Store size={11} /></span><Store size={15} /><span>Pengaturan Toko</span></Link>
+          <Link href="/admin/settings" className="mp-item" style={{ marginTop: 2 }}><Settings size={15} /><span>Pengaturan Toko</span></Link>
           <Link href="/" className="mp-ib" title="Lihat toko" aria-label="Lihat toko"><Store size={15} /></Link>
           <button className="mp-ib" title="Logout" onClick={logout} aria-label="Logout"><LogOut size={15} /></button>
         </div>
@@ -970,62 +1008,152 @@ export default function AdminPage() {
         </div>
       )}
 
-      {detail?.kind === 'retur' && (
-        <div className="mp-modal">
-          <div className="mp-mask" onClick={() => setDetail(null)} />
-          <div className="mp-card wide">
-            <div className="mp-chead">
-              <span>Retur · <span className="mp-mono" style={{ color: 'var(--blue)' }}>{detail.item.orders?.order_number}</span></span>
-              <button className="mp-ib" onClick={() => setDetail(null)} aria-label="Tutup"><X size={15} /></button>
-            </div>
-            <div className="mp-cbody">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span className="mp-badge" style={{ background: (RM[detail.item.status] ?? ['', 'rgba(181,181,181,.15)', '#b5b5b5'])[1], color: (RM[detail.item.status] ?? ['', '', '#b5b5b5'])[2] }}>{(RM[detail.item.status] ?? [detail.item.status])[0]}</span>
-                <span style={{ fontSize: 12, color: 'var(--mu)' }}>Diajukan {tgl(detail.item.created_at)}</span>
+      {detail?.kind === 'retur' && (() => {
+        const photos = getEvidencePhotos(detail.item);
+        return (
+          <div className="mp-modal">
+            <div className="mp-mask" onClick={() => setDetail(null)} />
+            <div className="mp-card wide">
+              <div className="mp-chead">
+                <span>Retur · <span className="mp-mono" style={{ color: 'var(--blue)' }}>{detail.item.orders?.order_number}</span></span>
+                <button className="mp-ib" onClick={() => setDetail(null)} aria-label="Tutup"><X size={15} /></button>
               </div>
-              <div className="mp-sec">
-                <p className="mp-sect">CUSTOMER</p>
-                <p style={{ fontWeight: 600 }}>{detail.item.users_returns_user_idTousers?.full_name ?? '—'} · <span className="mp-mono">{detail.item.users_returns_user_idTousers?.phone ?? ''}</span></p>
-              </div>
-              <div className="mp-sec">
-                <p className="mp-sect">ALASAN RETUR</p>
-                <p style={{ fontSize: 13 }}>{detail.item.reason}</p>
-              </div>
-              <div className="mp-sec" style={{ borderColor: 'var(--violet)' }}>
-                <p className="mp-sect" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Landmark size={12} /> REKENING REFUND CUSTOMER</p>
-                <p style={{ fontWeight: 700, fontSize: 15 }}>{detail.item.bank_name}</p>
-                <p className="mp-mono" style={{ fontSize: 18, fontWeight: 800, color: 'var(--violet)', letterSpacing: '.04em' }}>{detail.item.bank_account}</p>
-                <p style={{ fontSize: 12, color: 'var(--mu)', marginTop: 2 }}>a.n. {detail.item.account_holder}</p>
-              </div>
-              {(RETURN_FLOW[detail.item.status] ?? []).length > 0 && (
-                <>
+              <div className="mp-cbody">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="mp-badge" style={{ background: (RM[detail.item.status] ?? ['', 'rgba(181,181,181,.15)', '#b5b5b5'])[1], color: (RM[detail.item.status] ?? ['', '', '#b5b5b5'])[2] }}>{(RM[detail.item.status] ?? [detail.item.status])[0]}</span>
+                  <span style={{ fontSize: 12, color: 'var(--mu)' }}>Diajukan {tgl(detail.item.created_at)}</span>
+                </div>
+
+                {photos.length > 0 ? (
                   <div className="mp-sec">
-                    <p className="mp-sect">NOMINAL REFUND (Rp)</p>
-                    <input className="mp-in mp-mono" type="number" value={refund} onChange={(e) => setRefund(e.target.value)} />
-                    <p style={{ fontSize: 11, color: 'var(--mu)', marginTop: 6 }}>Total order: {rupiah(detail.item.orders?.total_amount ?? 0)}. Isi sesuai nominal yang akan ditransfer.</p>
+                    <p className="mp-sect">FOTO BUKTI ({photos.length})</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                      {photos.map((url, idx) => (
+                        <div
+                          key={idx}
+                          className="mp-photo-thumb"
+                          onClick={() => setLightboxUrl(url)}
+                          title="Klik untuk memperbesar"
+                        >
+                          <img src={url} alt={`bukti-${idx + 1}`} />
+                          <div className="mp-photo-overlay">
+                            <ZoomIn size={28} color="#fff" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
+                ) : (
+                  <div className="mp-sec" style={{ borderColor: 'var(--amber)' }}>
+                    <p className="mp-sect" style={{ color: 'var(--amber)' }}>ℹ DATA LAMA</p>
+                    <p style={{ fontSize: 12, color: 'var(--mu)' }}>
+                      Pengajuan ini dibuat sebelum fitur foto bukti & pilih item aktif, sehingga tidak memiliki foto/daftar item.
+                    </p>
+                  </div>
+                )}
+
+                <div className="mp-sec">
+                  <p className="mp-sect">CUSTOMER</p>
+                  <p style={{ fontWeight: 600 }}>{detail.item.users_returns_user_idTousers?.full_name ?? '—'} · <span className="mp-mono">{detail.item.users_returns_user_idTousers?.phone ?? ''}</span></p>
+                </div>
+                <div className="mp-sec">
+                  <p className="mp-sect">ALASAN RETUR</p>
+                  <p style={{ fontSize: 13 }}>{detail.item.reason}</p>
+                </div>
+
+                {Array.isArray(detail.item.return_items) && detail.item.return_items.length > 0 && (
                   <div className="mp-sec">
-                    <p className="mp-sect">CATATAN ADMIN (OPSIONAL)</p>
-                    <input className="mp-in" value={retNote} onChange={(e) => setRetNote(e.target.value)} placeholder="mis. dana ditransfer via BCA batch sore" />
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    {(RETURN_FLOW[detail.item.status] ?? []).map((s) => (
-                      <button key={s} className="mp-btn" disabled={busy}
-                        style={s === 'rejected' ? { color: 'var(--red)' } : s === 'refunded' ? { background: 'var(--green)', borderColor: 'var(--green)', color: '#0a0e13' } : { background: 'var(--blue)', borderColor: 'var(--blue)', color: '#fff' }}
-                        onClick={() => changeReturn(detail.item, s)}>
-                        → {RM[s][0]}
-                      </button>
+                    <p className="mp-sect">ITEM YANG DIRETUR ({detail.item.return_items.length})</p>
+                    {detail.item.return_items.map((ri: any, idx: number) => (
+                      <div key={ri.id ?? idx} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0', borderBottom: idx < detail.item.return_items.length - 1 ? '1px solid var(--ln)' : 'none' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <p style={{ fontWeight: 600, fontSize: 13 }}>{ri.product_name}</p>
+                          <p className="mp-mono" style={{ fontSize: 11, color: 'var(--mu)' }}>{ri.sku} · {ri.quantity} × {rupiah(ri.unit_price)}</p>
+                        </div>
+                        <p style={{ fontWeight: 700, fontSize: 13 }}>{rupiah(ri.subtotal)}</p>
+                      </div>
                     ))}
                   </div>
-                </>
-              )}
-              {detail.item.notes && (
-                <div className="mp-sec">
-                  <p className="mp-sect">CATATAN TERSIMPAN</p>
-                  <p style={{ fontSize: 13, color: 'var(--mu)' }}>{detail.item.notes}</p>
+                )}
+
+                <div className="mp-sec" style={{ borderColor: 'var(--violet)' }}>
+                  <p className="mp-sect" style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Landmark size={12} /> REKENING REFUND CUSTOMER</p>
+                  <p style={{ fontWeight: 700, fontSize: 15 }}>{detail.item.bank_name}</p>
+                  <p className="mp-mono" style={{ fontSize: 18, fontWeight: 800, color: 'var(--violet)', letterSpacing: '.04em' }}>{detail.item.bank_account}</p>
+                  <p style={{ fontSize: 12, color: 'var(--mu)', marginTop: 2 }}>a.n. {detail.item.account_holder}</p>
                 </div>
-              )}
+                {(RETURN_FLOW[detail.item.status] ?? []).length > 0 && (
+                  <>
+                    <div className="mp-sec">
+                      <p className="mp-sect">NOMINAL REFUND (Rp)</p>
+                      <input className="mp-in mp-mono" type="number" value={refund} onChange={(e) => setRefund(e.target.value)} />
+                      <p style={{ fontSize: 11, color: 'var(--mu)', marginTop: 6 }}>Total item retur: {rupiah(detail.item.refund_amount ?? 0)}. Isi sesuai nominal yang akan ditransfer.</p>
+                    </div>
+                    <div className="mp-sec">
+                      <p className="mp-sect">CATATAN ADMIN (OPSIONAL)</p>
+                      <input className="mp-in" value={retNote} onChange={(e) => setRetNote(e.target.value)} placeholder="mis. dana ditransfer via BCA batch sore" />
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      {(RETURN_FLOW[detail.item.status] ?? []).map((s) => (
+                        <button key={s} className="mp-btn" disabled={busy}
+                          style={s === 'rejected' ? { color: 'var(--red)' } : s === 'refunded' ? { background: 'var(--green)', borderColor: 'var(--green)', color: '#0a0e13' } : { background: 'var(--blue)', borderColor: 'var(--blue)', color: '#fff' }}
+                          onClick={() => changeReturn(detail.item, s)}>
+                          → {RM[s][0]}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {detail.item.notes && (
+                  <div className="mp-sec">
+                    <p className="mp-sect">CATATAN TERSIMPAN</p>
+                    <p style={{ fontSize: 13, color: 'var(--mu)' }}>{detail.item.notes}</p>
+                  </div>
+                )}
+              </div>
             </div>
+          </div>
+        );
+      })()}
+
+      {lightboxUrl && (
+        <div className="mp-modal" style={{ zIndex: 90 }}>
+          <div className="mp-mask" onClick={() => setLightboxUrl(null)} />
+          <div style={{ position: 'relative', maxWidth: '92vw', maxHeight: '92vh', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <button
+              className="mp-ib"
+              onClick={() => setLightboxUrl(null)}
+              aria-label="Tutup"
+              style={{
+                position: 'absolute',
+                top: -44,
+                right: 0,
+                width: 38,
+                height: 38,
+                background: 'var(--p2)',
+                border: '1px solid var(--ln)',
+                color: '#fff',
+                zIndex: 2,
+              }}
+              title="Tutup (Esc)"
+            >
+              <X size={18} />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="bukti besar"
+              style={{
+                maxWidth: '90vw',
+                maxHeight: '88vh',
+                objectFit: 'contain',
+                borderRadius: 8,
+                border: '1px solid var(--ln)',
+                background: '#000',
+              }}
+            />
+            <p style={{ marginTop: 10, fontSize: 12, color: 'var(--mu)' }}>
+              Klik di luar foto atau tekan tombol ✕ untuk kembali ke form
+            </p>
           </div>
         </div>
       )}

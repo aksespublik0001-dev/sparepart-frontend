@@ -3,8 +3,8 @@ import { StoreLogoHero } from '@/components/StoreLogoHero';
 import { Store, Globe } from 'lucide-react';
 
 export const metadata = {
-  title: 'Tentang Kami - SparepartKu',
-  description: 'SparepartKu melayani penjualan online dan offline.',
+  title: 'Tentang Kami - Seagull Autopart',
+  description: 'Seagull Autopart melayani penjualan online dan offline.',
 };
 
 export default function AboutPage() {
@@ -20,7 +20,7 @@ export default function AboutPage() {
           </span>
 
           <h1 className="mt-8 text-5xl font-extrabold leading-[1.15] tracking-tight text-gray-900 sm:text-6xl">
-            SparepartKu{' '}
+            Seagull Autopart{' '}
             <span className="bg-gradient-to-r from-orange-600 via-amber-500 to-orange-700 bg-clip-text text-transparent">
               Melayani
             </span>

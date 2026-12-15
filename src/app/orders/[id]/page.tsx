@@ -223,7 +223,6 @@ export default function OrderDetailPage() {
     }
   };
 
-  // ✅ FIX: buka halaman print khusus (tanpa navbar/footer) di tab baru
   const printInvoice = () => window.open(`/orders/${id}/print`, '_blank');
 
   if (!order) {
@@ -425,11 +424,10 @@ export default function OrderDetailPage() {
                 {isDelivered ? (
                   <div>
                     <p className="text-sm text-gray-700">Barang sudah diterima. Anda dapat mengajukan retur bila ada masalah.</p>
-                    <Button className="mt-3" variant="outline" onClick={() => {
-                      setNotice('Fitur pengajuan retur sedang dalam pengembangan. Silakan hubungi admin via WhatsApp.');
-                      setTimeout(() => setNotice(''), 5000);
-                    }}>
-                      <Undo2 size={14} className="mr-2" /> Ajukan Retur
+                    <Button className="mt-3" variant="outline" asChild>
+                      <Link href={`/orders/${id}/return`}>
+                        <Undo2 size={14} className="mr-2" /> Ajukan Retur
+                      </Link>
                     </Button>
                   </div>
                 ) : (
