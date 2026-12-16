@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  MessageCircle, Send, ImagePlus, Loader2, X, User, Clock, CheckCheck,
+  MessageCircle, Send, ImagePlus, Loader2, X, User, Clock, Check, CheckCheck,
   ArrowLeft, Search,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
@@ -47,6 +47,30 @@ const tgl = (iso: string) => {
 
 const tglFull = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+
+// P2: pemisah tanggal
+const dayKey = (iso: string) => new Date(iso).toDateString();
+const dayLabel = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date(iso));
+
+// P4: bunyi "ting" tanpa file audio (Web Audio API)
+function playPing() {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+    o.start();
+    o.stop(ctx.currentTime + 0.26);
+  } catch {}
+}
 
 const css = `
 .mp{--bg:#2b2b2b;--p1:#313131;--p2:#3a3a3a;--p3:#434343;--ln:#6b6b6b;--tx:#ececec;--mu:#b5b5b5;--blue:#58a6ff;--green:#3fb950;--red:#f85149;--amber:#d29922;min-height:100vh;background:var(--bg);color:var(--tx);font-size:14px}
@@ -127,6 +151,8 @@ export default function AdminChatPage() {
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const prevUnread = useRef(-1);
+  const baseTitle = useRef('');
 
   const H = token ? { Authorization: `Bearer ${token}` } : {};
 
@@ -172,7 +198,6 @@ export default function AdminChatPage() {
         setMessages((prev) => [...prev, r.message]);
         setInput('');
         loadConversations();
-        // Refresh active conv untuk update admin_id
         const updated = conversations.find((c) => c.id === activeConv.id);
         if (updated) {
           setActiveConv({ ...updated, admin_id: user?.id ?? updated.admin_id });
@@ -220,6 +245,21 @@ export default function AdminChatPage() {
     }, 5000);
     return () => clearInterval(interval);
   }, [token, user, activeConv]);
+
+  // P4: notifikasi suara + judul tab saat ada pesan baru
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (!baseTitle.current) baseTitle.current = document.title;
+    const total = conversations.reduce((sum, c) => sum + c._count.messages, 0);
+    if (prevUnread.current === -1) { prevUnread.current = total; return; }
+    if (total > prevUnread.current) {
+      playPing();
+      document.title = `(${total}) Chat baru • ${baseTitle.current || 'Admin'}`;
+    } else if (total === 0) {
+      document.title = baseTitle.current || document.title;
+    }
+    prevUnread.current = total;
+  }, [conversations]);
 
   // Auto scroll
   useEffect(() => {
@@ -373,25 +413,35 @@ export default function AdminChatPage() {
                     Belum ada pesan. Mulai percakapan!
                   </div>
                 ) : (
-                  messages.map((msg) => {
-                    const isMe = msg.sender_id === user.id;
+                  messages.map((msg, idx) => {
+                    const isMe = msg.sender_role === 'admin';
+                    const showDay = idx === 0 || dayKey(messages[idx - 1].created_at) !== dayKey(msg.created_at);
                     return (
-                      <div key={msg.id} className={`mp-msg ${isMe ? 'me' : 'other'}`}>
-                        <div className="mp-msg-bubble">
-                          {msg.content && <div>{msg.content}</div>}
-                          {msg.image_url && (
-                            <img
-                              src={msg.image_url}
-                              alt="gambar"
-                              onClick={() => setLightboxUrl(msg.image_url)}
-                            />
-                          )}
+                      <Fragment key={msg.id}>
+                        {showDay && (
+                          <div style={{ textAlign: 'center', margin: '8px 0' }}>
+                            <span style={{ fontSize: 11, color: 'var(--mu)', background: 'var(--p2)', padding: '3px 10px', borderRadius: 999, textTransform: 'capitalize' }}>
+                              {dayLabel(msg.created_at)}
+                            </span>
+                          </div>
+                        )}
+                        <div key={msg.id} className={`mp-msg ${isMe ? 'me' : 'other'}`}>
+                          <div className="mp-msg-bubble">
+                            {msg.content && <div>{msg.content}</div>}
+                            {msg.image_url && (
+                              <img
+                                src={msg.image_url}
+                                alt="gambar"
+                                onClick={() => setLightboxUrl(msg.image_url)}
+                              />
+                            )}
+                          </div>
+                          <div className="mp-msg-time">
+                            {tgl(msg.created_at)}
+                            {isMe && (msg.is_read ? <CheckCheck size={11} style={{ color: 'var(--blue)' }} /> : <Check size={11} />)}
+                          </div>
                         </div>
-                        <div className="mp-msg-time">
-                          {tgl(msg.created_at)}
-                          {isMe && <CheckCheck size={11} />}
-                        </div>
-                      </div>
+                      </Fragment>
                     );
                   })
                 )}
