@@ -229,7 +229,7 @@ export default function OrderDetailPage() {
 
   const printInvoice = () => window.open(`/orders/${id}/print`, '_blank');
 
-  // 🆕 Pintasan chat: buka widget + pre-fill konteks order
+  // Pintasan chat: buka widget + pre-fill konteks order
   const openChatAboutOrder = () => {
     if (!order) return;
     const items = (order.order_items ?? []).slice(0, 3).map((i: any) => i.product_name).join(', ');
@@ -238,6 +238,34 @@ export default function OrderDetailPage() {
     const text = `Halo admin, saya mau tanya tentang order ${order.order_number} (${items}${more}, ${formatRupiah(order.total_amount)}, status ${statusLabel}). `;
     window.dispatchEvent(new CustomEvent('open-chat', { detail: { text } }));
   };
+
+  // ===== GUARD: BELUM LOGIN → minta login (bukan stuck "Memuat order…") =====
+  if (!token) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="container mx-auto max-w-md px-4 py-24">
+          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <AlertTriangle size={32} />
+            </div>
+            <h1 className="mt-5 text-2xl font-bold text-gray-900">Silakan Login</h1>
+            <p className="mt-2 text-sm text-gray-600">
+              Anda harus masuk untuk melihat detail order ini.
+            </p>
+            <div className="mt-6 flex justify-center gap-3">
+              <Button variant="outline" asChild>
+                <Link href="/">Kembali ke Beranda</Link>
+              </Button>
+              <Button className="bg-blue-600 text-white hover:bg-blue-700" asChild>
+                <Link href="/login">Masuk</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!order) {
     return (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { ShoppingCart, Heart, Minus, Plus, Check } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { addToCart, useCart } from '@/lib/cart';
@@ -28,6 +28,7 @@ function readWishlist(): string[] {
 export function AddToCartButton({ product }: { product: ProductForCart }) {
   const { user } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
   const cart = useCart();
   const inCart = cart.find((i) => i.product_id === product.id);
 
@@ -48,7 +49,7 @@ export function AddToCartButton({ product }: { product: ProductForCart }) {
 
   const handleAdd = () => {
     if (!user) {
-      router.push('/login');
+      router.push('/login?returnUrl=' + encodeURIComponent(pathname));
       return;
     }
     addToCart(

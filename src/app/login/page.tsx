@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
@@ -14,6 +14,7 @@ const inputCls =
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
@@ -32,6 +33,12 @@ export default function LoginPage() {
   }, []);
 
   const isEmail = identifier.includes('@');
+
+  // Baca returnUrl dari URL (untuk redirect setelah login)
+  const returnUrl = searchParams.get('returnUrl');
+
+  // Validasi: hanya izinkan path internal (mulai dengan /)
+  const isValidReturnUrl = returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//');
 
   const submit = async () => {
     setError('');
@@ -59,7 +66,9 @@ export default function LoginPage() {
         ),
       });
       login(r.token, r.user);
-      router.push(r.user?.role === 'admin' ? '/admin' : '/');
+      // Redirect ke returnUrl jika valid, atau default ke / atau /admin
+      const target = isValidReturnUrl ? returnUrl : (r.user?.role === 'admin' ? '/admin' : '/');
+      router.push(target);
     } catch (e: any) {
       setError(e.message || 'Gagal masuk. Periksa kembali kredensial Anda.');
       setSubmitting(false);
