@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { MessageCircle, X, Send, ImagePlus, Loader2 } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { MessageCircle, X, Send, ImagePlus, Loader2, Check, CheckCheck } from 'lucide-react';
 import { apiFetch, API_BASE } from '@/lib/api';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/components/AuthContext';
@@ -14,7 +14,6 @@ type Message = {
   sender_role: string;
   is_read: boolean;
   created_at: string;
-  users_messages_sender_idTousers?: { full_name: string };
 };
 
 type Conversation = {
@@ -23,13 +22,34 @@ type Conversation = {
   admin_id: string | null;
   status: string;
   _count: { messages: number };
-  users_conversations_user_idTousers?: { full_name: string; phone: string };
   users_conversations_admin_idTousers?: { full_name: string };
   messages: Message[];
 };
 
 const tgl = (iso: string) =>
-  new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(new Date(iso));
+  new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+const dayKey = (iso: string) => new Date(iso).toDateString();
+const dayLabel = (iso: string) =>
+  new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date(iso));
+
+// Bunyi "ting" tanpa file audio (Web Audio API)
+function playPing() {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.type = 'sine';
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+    o.start();
+    o.stop(ctx.currentTime + 0.26);
+  } catch {}
+}
 
 export function ChatWidget() {
   const { user } = useAuth();
@@ -46,10 +66,11 @@ export function ChatWidget() {
   const [error, setError] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const prevUnread = useRef<number>(0);
+  const baseTitle = useRef<string>('');
 
   const H = token ? { Authorization: `Bearer ${token}` } : {};
 
-  // Fetch conversations
   const loadConversations = async () => {
     if (!token) return;
     try {
@@ -58,7 +79,6 @@ export function ChatWidget() {
     } catch {}
   };
 
-  // Fetch unread count
   const loadUnread = async () => {
     if (!token) return;
     try {
@@ -67,19 +87,16 @@ export function ChatWidget() {
     } catch {}
   };
 
-  // Fetch messages
   const loadMessages = async (convId: string) => {
     if (!token) return;
     try {
       const r = await apiFetch<any>(`/api/chat/conversations/${convId}/messages`, { headers: H });
       setMessages(r.messages ?? []);
-      // Mark as read
       await apiFetch(`/api/chat/conversations/${convId}/read`, { method: 'POST', headers: H });
       loadUnread();
     } catch {}
   };
 
-  // Create new conversation
   const createConversation = async () => {
     if (!token) return;
     try {
@@ -94,7 +111,6 @@ export function ChatWidget() {
     }
   };
 
-  // Send message
   const sendMessage = async (imageUrl?: string) => {
     if (!activeConv || (!input.trim() && !imageUrl) || sending) return;
     setSending(true);
@@ -117,7 +133,6 @@ export function ChatWidget() {
     }
   };
 
-  // Upload image
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !activeConv) return;
@@ -142,9 +157,10 @@ export function ChatWidget() {
     }
   };
 
-  // Polling
+  // Polling + notifikasi pesan baru (P4)
   useEffect(() => {
     if (!token) return;
+    if (typeof document !== 'undefined') baseTitle.current = document.title;
     loadConversations();
     loadUnread();
     const interval = setInterval(() => {
@@ -154,7 +170,18 @@ export function ChatWidget() {
     return () => clearInterval(interval);
   }, [token, activeConv]);
 
-  // Auto scroll
+  // Bunyi + ubah judul tab saat ada pesan baru & panel tertutup
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (unreadCount > prevUnread.current && !isOpen) {
+      playPing();
+      document.title = `(${unreadCount}) Chat baru • ${baseTitle.current || 'SparepartKu'}`;
+    } else if (isOpen || unreadCount === 0) {
+      document.title = baseTitle.current || document.title;
+    }
+    prevUnread.current = unreadCount;
+  }, [unreadCount, isOpen]);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -170,12 +197,8 @@ export function ChatWidget() {
     } else if (conversations.length === 0) {
       createConversation();
     }
+    document.title = baseTitle.current || document.title;
     loadUnread();
-  };
-
-  const selectConversation = (conv: Conversation) => {
-    setActiveConv(conv);
-    loadMessages(conv.id);
   };
 
   const adminName = activeConv?.users_conversations_admin_idTousers?.full_name ?? 'Admin Toko';
@@ -203,50 +226,41 @@ export function ChatWidget() {
           <div className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white">
             <div>
               <p className="font-semibold">{adminName}</p>
-              <p className="text-xs text-blue-100">Online</p>
+              <p className="text-xs text-blue-100">Balas biasanya &lt; 1 jam</p>
             </div>
-            <button onClick={() => setIsOpen(false)} className="text-white hover:text-blue-100">
+            <button onClick={() => setIsOpen(false)} className="text-white hover:text-blue-100" aria-label="Tutup">
               <X size={20} />
             </button>
           </div>
 
-          {/* Conversation List (jika ada banyak) */}
-          {conversations.length > 1 && (
-            <div className="max-h-32 overflow-y-auto border-b border-gray-200 bg-gray-50 p-2">
-              {conversations.map((conv) => (
-                <button
-                  key={conv.id}
-                  onClick={() => selectConversation(conv)}
-                  className={`w-full rounded px-3 py-2 text-left text-sm transition ${
-                    activeConv?.id === conv.id ? 'bg-blue-100 text-blue-700' : 'hover:bg-gray-100'
-                  }`}
-                >
-                  <p className="font-medium">{conv.users_conversations_user_idTousers?.full_name ?? 'Chat'}</p>
-                  {conv._count.messages > 0 && (
-                    <span className="text-xs text-gray-500">{conv._count.messages} pesan belum dibaca</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
-
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto p-4 space-y-2">
             {messages.length === 0 ? (
               <p className="text-center text-sm text-gray-400">Belum ada pesan. Mulai percakapan!</p>
             ) : (
-              messages.map((msg) => {
-                const isMe = msg.sender_id === user.id;
+              messages.map((msg, idx) => {
+                const isMe = msg.sender_role === 'customer';
+                const showDay = idx === 0 || dayKey(messages[idx - 1].created_at) !== dayKey(msg.created_at);
                 return (
-                  <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[75%] rounded-lg px-3 py-2 ${isMe ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
-                      {msg.content && <p className="text-sm">{msg.content}</p>}
-                      {msg.image_url && (
-                        <img src={msg.image_url} alt="gambar" className="mt-1 max-w-full rounded" />
-                      )}
-                      <p className={`mt-1 text-[10px] ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>{tgl(msg.created_at)}</p>
+                  <Fragment key={msg.id}>
+                    {showDay && (
+                      <div className="my-2 flex justify-center">
+                        <span className="rounded-full bg-gray-100 px-3 py-1 text-[11px] font-medium capitalize text-gray-500">
+                          {dayLabel(msg.created_at)}
+                        </span>
+                      </div>
+                    )}
+                    <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
+                      <div className={`max-w-[75%] rounded-lg px-3 py-2 ${isMe ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
+                        {msg.content && <p className="text-sm">{msg.content}</p>}
+                        {msg.image_url && <img src={msg.image_url} alt="gambar" className="mt-1 max-w-full rounded" />}
+                        <p className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>
+                          {tgl(msg.created_at)}
+                          {isMe && (msg.is_read ? <CheckCheck size={11} /> : <Check size={11} />)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  </Fragment>
                 );
               })
             )}
@@ -254,20 +268,12 @@ export function ChatWidget() {
           </div>
 
           {/* Error */}
-          {error && (
-            <div className="border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">{error}</div>
-          )}
+          {error && <div className="border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">{error}</div>}
 
           {/* Input */}
           <div className="border-t border-gray-200 p-3">
             <div className="flex items-center gap-2">
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={handleUpload}
-              />
+              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
