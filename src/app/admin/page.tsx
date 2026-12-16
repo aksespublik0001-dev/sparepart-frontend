@@ -6,7 +6,7 @@ import {
   Tags, Package, Truck, Users, ClipboardList, Undo2, Plus, RefreshCw, Pencil, Power,
   Search, Eye, X, LogOut, Store, ShieldAlert, MapPin, Landmark, Ban, History, Lock, Printer,
   Map as MapIcon, CreditCard, LayoutDashboard, UserCheck, ClipboardList as ClipboardIcon,
-  ZoomIn, Settings, UserPlus, KeyRound,
+  ZoomIn, Settings, UserPlus, KeyRound, MessageCircle,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { getToken } from '@/lib/auth';
@@ -685,6 +685,7 @@ export default function AdminPage() {
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <Link href="/admin/dashboard" className="mp-ib" title="Dashboard" aria-label="Dashboard"><LayoutDashboard size={15} /></Link>
+          <Link href="/admin/chat" className="mp-ib" title="Chat Customer" aria-label="Chat Customer"><MessageCircle size={15} /></Link>
           <Link href="/admin/wilayah" className="mp-ib" title="Master Wilayah & Kurir per Kota" aria-label="Master Wilayah"><MapIcon size={15} /></Link>
           <Link href="/admin/pembayaran" className="mp-ib" title="Metode Pembayaran" aria-label="Metode Pembayaran"><CreditCard size={15} /></Link>
           <Link href="/" className="mp-ib" title="Lihat toko" aria-label="Lihat toko"><Store size={15} /></Link>
@@ -715,6 +716,11 @@ export default function AdminPage() {
             <span className="mp-no"><LayoutDashboard size={11} /></span>
             <LayoutDashboard size={15} />
             <span>Dashboard</span>
+          </Link>
+          <Link href="/admin/chat" className="mp-item" style={{ marginTop: 2 }}>
+            <span className="mp-no"><MessageCircle size={11} /></span>
+            <MessageCircle size={15} />
+            <span>Chat Customer</span>
           </Link>
           <Link href="/admin/wilayah" className="mp-item" style={{ marginTop: 2 }}>
             <span className="mp-no"><MapIcon size={11} /></span>

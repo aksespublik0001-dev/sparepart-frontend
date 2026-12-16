@@ -4,6 +4,7 @@ import './globals.css';
 import './theme.css';
 import { AuthProvider } from '@/components/AuthContext';
 import { Footer } from '@/components/Footer';
+import { ChatWidget } from '@/components/ChatWidget';
 
 // ✅ Paksa semua route render di runtime (tidak di-prerender saat build)
 export const dynamic = 'force-dynamic';
@@ -20,9 +21,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id">
       <body className={inter.className}>
         <AuthProvider>
-        {children}
-        <Footer />
-      </AuthProvider>
+          {children}
+          <Footer />
+          <ChatWidget />
+        </AuthProvider>
       </body>
     </html>
   );
