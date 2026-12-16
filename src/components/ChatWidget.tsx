@@ -32,7 +32,6 @@ const dayKey = (iso: string) => new Date(iso).toDateString();
 const dayLabel = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date(iso));
 
-// Bunyi "ting" tanpa file audio (Web Audio API)
 function playPing() {
   try {
     const Ctx = window.AudioContext || (window as any).webkitAudioContext;
@@ -68,6 +67,7 @@ export function ChatWidget() {
   const fileRef = useRef<HTMLInputElement>(null);
   const prevUnread = useRef<number>(0);
   const baseTitle = useRef<string>('');
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const H = token ? { Authorization: `Bearer ${token}` } : {};
 
@@ -105,10 +105,12 @@ export function ChatWidget() {
         setActiveConv(r.conversation);
         setMessages([]);
         loadConversations();
+        return r.conversation;
       }
     } catch (e: any) {
       setError(e.message || 'Gagal membuat percakapan');
     }
+    return null;
   };
 
   const sendMessage = async (imageUrl?: string) => {
@@ -157,7 +159,7 @@ export function ChatWidget() {
     }
   };
 
-  // Polling + notifikasi pesan baru (P4)
+  // P4: Polling + notifikasi pesan baru
   useEffect(() => {
     if (!token) return;
     if (typeof document !== 'undefined') baseTitle.current = document.title;
@@ -170,7 +172,6 @@ export function ChatWidget() {
     return () => clearInterval(interval);
   }, [token, activeConv]);
 
-  // Bunyi + ubah judul tab saat ada pesan baru & panel tertutup
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (unreadCount > prevUnread.current && !isOpen) {
@@ -185,6 +186,35 @@ export function ChatWidget() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // 🆕 Dengar event "open-chat" dari halaman lain (order detail, dll)
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail as { text?: string } | undefined;
+      const prefill = detail?.text ?? '';
+
+      const open = async () => {
+        setIsOpen(true);
+        // Pastikan conversation aktif ada
+        let conv = activeConv;
+        if (!conv) {
+          if (conversations.length > 0) {
+            conv = conversations[0];
+            setActiveConv(conv);
+            await loadMessages(conv.id);
+          } else {
+            conv = await createConversation();
+          }
+        }
+        if (prefill) setInput(prefill);
+        // Focus input setelah panel terbuka
+        setTimeout(() => inputRef.current?.focus(), 120);
+      };
+      open();
+    };
+    window.addEventListener('open-chat', handler);
+    return () => window.removeEventListener('open-chat', handler);
+  }, [activeConv, conversations]);
 
   // Guard: hanya customer yang login
   if (!user || user.role !== 'customer') return null;
@@ -282,13 +312,14 @@ export function ChatWidget() {
               >
                 {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
               </button>
-              <input
-                type="text"
+              <textarea
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
                 placeholder="Ketik pesan..."
-                className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                rows={1}
+                className="flex-1 resize-none rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               />
               <button
                 onClick={() => sendMessage()}

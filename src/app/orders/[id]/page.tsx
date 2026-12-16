@@ -229,6 +229,16 @@ export default function OrderDetailPage() {
 
   const printInvoice = () => window.open(`/orders/${id}/print`, '_blank');
 
+  // 🆕 Pintasan chat: buka widget + pre-fill konteks order
+  const openChatAboutOrder = () => {
+    if (!order) return;
+    const items = (order.order_items ?? []).slice(0, 3).map((i: any) => i.product_name).join(', ');
+    const more = (order.order_items ?? []).length > 3 ? ` +${(order.order_items ?? []).length - 3} lainnya` : '';
+    const statusLabel = SM[order.status]?.[0] ?? order.status;
+    const text = `Halo admin, saya mau tanya tentang order ${order.order_number} (${items}${more}, ${formatRupiah(order.total_amount)}, status ${statusLabel}). `;
+    window.dispatchEvent(new CustomEvent('open-chat', { detail: { text } }));
+  };
+
   if (!order) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -747,10 +757,8 @@ export default function OrderDetailPage() {
                 <Button className="w-full" variant="outline" onClick={printInvoice}>
                   <Printer size={14} className="mr-2" /> Cetak Invoice
                 </Button>
-                <Button className="w-full" variant="outline" asChild>
-                  <Link href="/" target="_blank">
-                    <MessageCircle size={14} className="mr-2" /> Hubungi Admin
-                  </Link>
+                <Button className="w-full" variant="outline" onClick={openChatAboutOrder}>
+                  <MessageCircle size={14} className="mr-2" /> Tanya Admin tentang Order Ini
                 </Button>
               </div>
             )}
