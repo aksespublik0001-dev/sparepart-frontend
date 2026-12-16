@@ -120,6 +120,11 @@ export default function CartPage() {
       <Navbar />
 
       <div className="container mx-auto px-4 py-8">
+        {/* TOMBOL BACK — SERAGAM DENGAN /orders & /about */}
+        <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
+          <ArrowLeft size={14} /> Kembali
+        </Link>
+
         <div className="mb-6 flex items-baseline gap-3">
           <h1 className="text-3xl font-bold text-gray-900">Keranjang Belanja</h1>
           <span className="text-sm text-gray-500">({totals.itemCount} item)</span>

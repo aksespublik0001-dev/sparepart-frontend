@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Package, Eye, Truck, Search, Filter, ChevronLeft, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Package, Eye, Truck, Search, Filter, ChevronLeft, ChevronRight, ArrowLeft, X } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -106,7 +106,6 @@ export default function OrdersPage() {
       <Navbar />
 
       <div className="container mx-auto px-4 py-8">
-        {/* ===== TOMBOL BACK — SERAGAM DENGAN DETAIL ORDER ===== */}
         <Link href="/" className="mb-4 inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800">
           <ArrowLeft size={14} /> Kembali
         </Link>
@@ -127,8 +126,18 @@ export default function OrdersPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Cari nomor order atau nama barang..."
-                  className="w-full rounded-lg border border-gray-200 bg-white py-2.5 pl-9 pr-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className={`w-full rounded-lg border border-gray-200 bg-white py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 ${search ? 'pl-9 pr-24' : 'pl-9 pr-3'}`}
                 />
+                {search && (
+                  <button
+                    onClick={() => setSearch('')}
+                    className="absolute right-12 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50 hover:text-red-700"
+                    title="Hapus pencarian"
+                    aria-label="Hapus pencarian"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center gap-2 overflow-x-auto">
@@ -158,7 +167,7 @@ export default function OrdersPage() {
                   onClick={() => { setSearch(''); setStatusFilter(''); }}
                   className="font-medium text-blue-600 hover:text-blue-800"
                 >
-                  Reset filter
+                  Reset semua
                 </button>
               </div>
             )}

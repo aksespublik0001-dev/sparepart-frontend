@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Undo2, MapPin, Phone, Mail, Clock, Banknote, CreditCard,
+  ArrowLeft, Undo2, MapPin, Banknote, CreditCard,
   Loader2, CheckCircle2, AlertTriangle, Copy, Check, Camera, X, ImagePlus,
   Package, Info, XCircle,
 } from 'lucide-react';
@@ -92,7 +92,7 @@ export default function ReturnRequestPage() {
 
   const copyAddr = async () => {
     try {
-      await navigator.clipboard.writeText(`${store?.store_name || 'Toko'}\n${storeAddr}\n${store?.phone || ''}`);
+      await navigator.clipboard.writeText(`${store?.store_name || 'Toko'}\n${storeAddr}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {}
@@ -289,11 +289,11 @@ export default function ReturnRequestPage() {
         </h1>
         <p className="mt-1 text-sm text-gray-500">Order {order?.order_number}</p>
 
-        {/* Alamat toko */}
+        {/* ===== ALAMAT TOKO (HANYA ALAMAT, TANPA KONTAK/JAM) ===== */}
         <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
           <div className="flex items-start justify-between gap-3">
             <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-amber-800">
-              <MapPin size={15} /> Kirim Barang Retur Ke
+              <MapPin size={15} /> Kirim Barang Retur Ke Alamat
             </h2>
             {storeAddr && (
               <button onClick={copyAddr} className="text-amber-600 hover:text-amber-800" title="Salin alamat">
@@ -313,11 +313,6 @@ export default function ReturnRequestPage() {
               <p className="font-bold text-gray-900">{store?.store_name || 'SparepartKu'}</p>
               {storeAddr && <p className="text-sm text-gray-700">{storeAddr}</p>}
             </div>
-          </div>
-          <div className="mt-3 grid gap-1 text-sm text-gray-700 sm:grid-cols-2">
-            {store?.phone && <p className="flex items-center gap-1.5"><Phone size={13} className="text-amber-600" /> {store.phone}</p>}
-            {store?.email && <p className="flex items-center gap-1.5"><Mail size={13} className="text-amber-600" /> {store.email}</p>}
-            {store?.operating_hours && <p className="flex items-center gap-1.5"><Clock size={13} className="text-amber-600" /> {store.operating_hours}</p>}
           </div>
         </div>
 

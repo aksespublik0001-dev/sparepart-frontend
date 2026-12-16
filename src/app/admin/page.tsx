@@ -6,7 +6,7 @@ import {
   Tags, Package, Truck, Users, ClipboardList, Undo2, Plus, RefreshCw, Pencil, Power,
   Search, Eye, X, LogOut, Store, ShieldAlert, MapPin, Landmark, Ban, History, Lock, Printer,
   Map as MapIcon, CreditCard, LayoutDashboard, UserCheck, ClipboardList as ClipboardIcon,
-  ZoomIn, Settings,
+  ZoomIn, Settings, UserPlus, KeyRound,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthContext';
 import { getToken } from '@/lib/auth';
@@ -46,6 +46,7 @@ const MENU = [
   { id: 'customer', no: 4, label: 'Master Customer', icon: Users },
   { id: 'order', no: 5, label: 'Order dari Customer', icon: ClipboardList },
   { id: 'retur', no: 6, label: 'Retur & Refund', icon: Undo2 },
+  { id: 'admin', no: 7, label: 'Manajemen Admin', icon: ShieldAlert },
 ];
 const TITLES: Record<string, string> = Object.fromEntries(MENU.map((m) => [m.id, m.label]));
 const HEADS: Record<string, string[]> = {
@@ -55,6 +56,7 @@ const HEADS: Record<string, string[]> = {
   customer: ['No', 'Actions', 'Nama', 'HP', 'Alamat', 'Email', 'Tgl Daftar', 'Order', 'Total Belanja'],
   order: ['No', 'Actions', 'No Order', 'Customer', 'Tanggal', 'Total', 'Status'],
   retur: ['No', 'Actions', 'No Order', 'Customer', 'Item Retur', 'Alasan', 'Rekening Refund', 'Status', 'Nominal Refund'],
+  admin: ['No', 'Actions', 'Nama', 'Email', 'HP', 'Status', 'Dibuat'],
 };
 
 const cancelDisabled = (s: string) => s !== 'pending' && s !== 'paid';
@@ -98,8 +100,10 @@ const css = `
 .mp-in:focus{border-color:var(--blue);outline:none}
 .mp-in:disabled{opacity:.5;cursor:not-allowed}
 .mp-search{position:relative;flex:1;max-width:320px}
-.mp-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--mu)}
+.mp-search svg.mp-search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:#9ca3af;pointer-events:none}
 .mp-search .mp-in{padding-left:30px}
+.mp-search .mp-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;color:#9ca3af;display:flex;align-items:center;padding:2px;border-radius:4px}
+.mp-search .mp-clear:hover{color:var(--red);background:rgba(248,81,73,.12)}
 .mp-tbl{width:100%;border-collapse:collapse;border:1px solid var(--ln)}
 .mp-tbl th{background:var(--p2);color:#fff;text-align:left;font-size:12.5px;font-weight:700;padding:9px 10px;border:1px solid var(--ln)}
 .mp-tbl td{padding:8px 10px;border:1px solid var(--ln);font-size:13px}
@@ -116,6 +120,7 @@ const css = `
 .mp-prn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
 .mp-tog{display:inline-flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:6px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;color:var(--mu)}
 .mp-tog.on{color:var(--green);border-color:var(--green)}
+.mp-tog:disabled{opacity:.35;cursor:not-allowed}
 .mp-pag{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
 .mp-pg{min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:var(--p2);border:1px solid var(--ln);color:var(--mu);font-size:12.5px;cursor:pointer}
 .mp-pg.on{background:var(--p3);color:#fff;border-color:#9a9a9a;font-weight:700}
@@ -164,6 +169,7 @@ export default function AdminPage() {
   const [customers, setCustomers] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [returns, setReturns] = useState<any[]>([]);
+  const [admins, setAdmins] = useState<any[]>([]);
   const [orderHistory, setOrderHistory] = useState<any[]>([]);
   const [orderRates, setOrderRates] = useState<any[]>([]);
   const [payConf, setPayConf] = useState<any>(null);
@@ -175,6 +181,9 @@ export default function AdminPage() {
   const [to, setTo] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [form, setForm] = useState<{ kind: string; item: any } | null>(null);
+  const [adminForm, setAdminForm] = useState<any>(null);
+  const [pwdTarget, setPwdTarget] = useState<any>(null);
+  const [pwdForm, setPwdForm] = useState({ current_password: '', new_password: '', confirm: '' });
   const [detail, setDetail] = useState<{ kind: 'order' | 'customer' | 'retur' | 'cancel'; item: any } | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [ship, setShip] = useState('');
@@ -217,7 +226,8 @@ export default function AdminPage() {
       apiFetch<any>('/api/admin/users', { headers: H }),
       apiFetch<any>('/api/admin/orders?page=1&limit=300', { headers: H }),
       apiFetch<any>('/api/admin/returns', { headers: H }).catch(() => ({ returns: [] })),
-    ]).then(([c, b, k, p, u, o, rt]) => {
+      apiFetch<any>('/api/admin/staff', { headers: H }).catch(() => ({ admins: [] })),
+    ]).then(([c, b, k, p, u, o, rt, st]) => {
       const cs = arr(u, 'users');
       const byId = new Map(cs.map((x: any) => [x.id, x]));
       setCats(arr(c, 'categories'));
@@ -227,6 +237,7 @@ export default function AdminPage() {
       setCustomers(cs);
       setOrders(arr(o, 'orders').map((ord: any) => ({ ...ord, users: ord.users ?? byId.get(ord.user_id) ?? null })));
       setReturns(arr(rt, 'returns'));
+      setAdmins(arr(st, 'admins'));
     }).catch((e) => setError(e.message)).finally(() => setLoadingData(false));
   };
   useEffect(() => { if (user?.role === 'admin') load(); }, [user]);
@@ -309,6 +320,14 @@ export default function AdminPage() {
     say(next ? `${p.name} dinonaktifkan` : `${p.name} diaktifkan`, () => toggleActive({ ...p, is_active: next }));
   };
 
+  const toggleAdmin = async (a: any) => {
+    if (a.id === user?.id) { say('Tidak bisa menonaktifkan akun sendiri.'); return; }
+    const next = !a.is_active;
+    setAdmins((s) => s.map((x) => (x.id === a.id ? { ...x, is_active: next } : x)));
+    const ok = await call('PUT', `/api/admin/staff/${a.id}/toggle-active`, {}, next ? `${a.full_name} diaktifkan` : `${a.full_name} dinonaktifkan`);
+    if (!ok) setAdmins((s) => s.map((x) => (x.id === a.id ? { ...x, is_active: a.is_active } : x)));
+  };
+
   const changeStatus = async (o: any, s: string) => {
     if (isFinalStatus(o.status)) { say('Order sudah final — tidak dapat diubah.'); return; }
     const prev = o.status;
@@ -362,6 +381,28 @@ export default function AdminPage() {
     }
   };
 
+  const createAdmin = async () => {
+    if (!adminForm.full_name.trim() || !adminForm.email.trim() || !adminForm.phone.trim() || !adminForm.password) {
+      say('Nama, email, HP, dan password wajib diisi'); return;
+    }
+    if (adminForm.password.length < 6) { say('Password minimal 6 karakter'); return; }
+    const ok = await call('POST', '/api/admin/staff', adminForm, `Admin ${adminForm.full_name} dibuat`);
+    if (ok) { setAdminForm(null); }
+  };
+
+  const changeAdminPassword = async () => {
+    if (!pwdForm.current_password || !pwdForm.new_password || !pwdForm.confirm) {
+      say('Semua field password wajib diisi'); return;
+    }
+    if (pwdForm.new_password.length < 6) { say('Password baru minimal 6 karakter'); return; }
+    if (pwdForm.new_password !== pwdForm.confirm) { say('Konfirmasi password tidak cocok'); return; }
+    const ok = await call('PUT', `/api/admin/staff/${pwdTarget.id}/password`, {
+      current_password: pwdForm.current_password,
+      new_password: pwdForm.new_password,
+    }, `Password ${pwdTarget.full_name} diganti`);
+    if (ok) { setPwdTarget(null); setPwdForm({ current_password: '', new_password: '', confirm: '' }); }
+  };
+
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     const has = (...vals: any[]) => !s || vals.some((v) => String(v ?? '').toLowerCase().includes(s));
@@ -371,6 +412,7 @@ export default function AdminPage() {
     if (view === 'ekspedisi') list = couriers.filter((k) => has(k.name));
     if (view === 'customer') list = customers.filter((c) => has(c.full_name, c.phone, c.email, addrLine(c.primary_address ?? (c.addresses ?? [])[0])));
     if (view === 'retur') list = returns.filter((x) => has(x.orders?.order_number, x.users_returns_user_idTousers?.full_name, x.reason, x.bank_name, x.bank_account));
+    if (view === 'admin') list = admins.filter((a) => has(a.full_name, a.email, a.phone));
     if (view === 'order') {
       list = orders.filter((o) => has(o.order_number, o.users?.full_name, o.users?.phone));
       if (statusFilter) list = list.filter((o) => o.status === statusFilter);
@@ -379,7 +421,7 @@ export default function AdminPage() {
       list = [...list].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
     }
     return list;
-  }, [view, q, cats, couriers, products, customers, orders, returns, from, to, statusFilter]);
+  }, [view, q, cats, couriers, products, customers, orders, returns, admins, from, to, statusFilter]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / ROWS));
   const safePage = Math.min(page, pages);
@@ -549,6 +591,49 @@ export default function AdminPage() {
         </tr>
       );
     });
+    if (view === 'admin') return rows.map((a, i) => {
+      const isMe = a.id === user?.id;
+      return (
+        <tr key={a.id}>
+          <td style={{ width: 40 }}>{no(i)}</td>
+          <td style={{ width: 160 }}>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <button
+                className={`mp-tog ${a.is_active ? 'on' : ''}`}
+                title={isMe ? 'Akun anda sendiri' : a.is_active ? 'Klik untuk nonaktifkan' : 'Klik untuk aktifkan'}
+                onClick={() => toggleAdmin(a)}
+                disabled={isMe}
+                aria-label="Toggle aktif"
+              >
+                <Power size={14} />
+              </button>
+              <button
+                className="mp-edit"
+                title="Ganti password"
+                onClick={() => { setPwdTarget(a); setPwdForm({ current_password: '', new_password: '', confirm: '' }); }}
+                aria-label="Ganti password"
+              >
+                <KeyRound size={14} />
+              </button>
+            </div>
+          </td>
+          <td>
+            <div>
+              <span style={{ fontWeight: 600 }}>{a.full_name}</span>
+              {isMe && <span className="mp-chip2" style={{ marginLeft: 6 }}>ANDA</span>}
+            </div>
+          </td>
+          <td className="mp-mono" style={{ fontSize: 12 }}>{a.email}</td>
+          <td className="mp-mono" style={{ fontSize: 12 }}>{a.phone}</td>
+          <td>
+            <span className="mp-badge" style={a.is_active ? { background: 'rgba(63,185,80,.2)', color: '#3fb950' } : { background: 'rgba(248,81,73,.2)', color: '#f85149' }}>
+              {a.is_active ? 'AKTIF' : 'NONAKTIF'}
+            </span>
+          </td>
+          <td style={{ color: 'var(--mu)', fontSize: 12 }}>{tgl(a.created_at)}</td>
+        </tr>
+      );
+    });
     return rows.map((o, i) => {
       const s = SM[o.status] ?? [o.status, 'rgba(181,181,181,.15)', '#b5b5b5'];
       return (
@@ -602,7 +687,6 @@ export default function AdminPage() {
           <Link href="/admin/dashboard" className="mp-ib" title="Dashboard" aria-label="Dashboard"><LayoutDashboard size={15} /></Link>
           <Link href="/admin/wilayah" className="mp-ib" title="Master Wilayah & Kurir per Kota" aria-label="Master Wilayah"><MapIcon size={15} /></Link>
           <Link href="/admin/pembayaran" className="mp-ib" title="Metode Pembayaran" aria-label="Metode Pembayaran"><CreditCard size={15} /></Link>
-          <Link href="/admin/settings" className="mp-item" style={{ marginTop: 2 }}><Settings size={15} /><span>Pengaturan Toko</span></Link>
           <Link href="/" className="mp-ib" title="Lihat toko" aria-label="Lihat toko"><Store size={15} /></Link>
           <button className="mp-ib" title="Logout" onClick={logout} aria-label="Logout"><LogOut size={15} /></button>
         </div>
@@ -642,19 +726,34 @@ export default function AdminPage() {
             <CreditCard size={15} />
             <span>Metode Pembayaran</span>
           </Link>
+          <Link href="/admin/settings" className="mp-item" style={{ marginTop: 2 }}>
+            <span className="mp-no"><Settings size={11} /></span>
+            <Settings size={15} />
+            <span>Pengaturan Toko</span>
+          </Link>
         </aside>
 
         <main className="mp-main">
           <h1 className="mp-title">{TITLES[view]}</h1>
 
           <div className="mp-bar">
-            {view !== 'order' && view !== 'customer' && view !== 'retur' && (
+            {view !== 'order' && view !== 'customer' && view !== 'retur' && view !== 'admin' && (
               <button className="mp-ib add" title="Tambah data" onClick={() => setForm({ kind: view, item: null })} aria-label="Tambah data"><Plus size={16} /></button>
+            )}
+            {view === 'admin' && (
+              <button className="mp-ib add" title="Tambah admin baru" onClick={() => setAdminForm({ full_name: '', email: '', phone: '', password: '' })} aria-label="Tambah admin">
+                <UserPlus size={16} />
+              </button>
             )}
             <button className="mp-ib ref" title="Refresh" onClick={load} aria-label="Refresh"><RefreshCw size={15} /></button>
             <div className="mp-search">
-              <Search size={14} />
-              <input className="mp-in" placeholder="Cari…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Search size={14} className="mp-search-icon" />
+              <input className="mp-in" style={q ? { paddingRight: 30 } : undefined} placeholder="Cari…" value={q} onChange={(e) => setQ(e.target.value)} />
+              {q && (
+                <button className="mp-clear" onClick={() => setQ('')} title="Reset filter" aria-label="Reset filter">
+                  <X size={14} />
+                </button>
+              )}
             </div>
             {view === 'order' && (
               <>
@@ -726,6 +825,76 @@ export default function AdminPage() {
             if (ok) setForm(null);
           }}
         />
+      )}
+
+      {adminForm && (
+        <div className="mp-modal">
+          <div className="mp-mask" onClick={() => setAdminForm(null)} />
+          <div className="mp-card">
+            <div className="mp-chead">
+              <span>Tambah Admin Baru</span>
+              <button className="mp-ib" onClick={() => setAdminForm(null)} aria-label="Tutup"><X size={15} /></button>
+            </div>
+            <div className="mp-cbody">
+              <div>
+                <span className="mp-lbl">Nama Lengkap</span>
+                <input className="mp-in" value={adminForm.full_name} onChange={(e) => setAdminForm({ ...adminForm, full_name: e.target.value })} autoFocus />
+              </div>
+              <div>
+                <span className="mp-lbl">Email</span>
+                <input className="mp-in" type="email" value={adminForm.email} onChange={(e) => setAdminForm({ ...adminForm, email: e.target.value })} />
+              </div>
+              <div>
+                <span className="mp-lbl">Nomor HP</span>
+                <input className="mp-in" value={adminForm.phone} onChange={(e) => setAdminForm({ ...adminForm, phone: e.target.value })} />
+              </div>
+              <div>
+                <span className="mp-lbl">Password (minimal 6 karakter)</span>
+                <input className="mp-in" type="password" value={adminForm.password} onChange={(e) => setAdminForm({ ...adminForm, password: e.target.value })} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button className="mp-btn" onClick={() => setAdminForm(null)}>Batal</button>
+                <button className="mp-btn primary" disabled={busy} onClick={createAdmin}>Simpan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pwdTarget && (
+        <div className="mp-modal">
+          <div className="mp-mask" onClick={() => setPwdTarget(null)} />
+          <div className="mp-card">
+            <div className="mp-chead">
+              <span>Ganti Password — {pwdTarget.full_name}</span>
+              <button className="mp-ib" onClick={() => setPwdTarget(null)} aria-label="Tutup"><X size={15} /></button>
+            </div>
+            <div className="mp-cbody">
+              <div className="mp-sec" style={{ borderColor: 'var(--amber)' }}>
+                <p className="mp-sect" style={{ color: 'var(--amber)' }}>⚠ VERIFIKASI IDENTITAS</p>
+                <p style={{ fontSize: 12, color: 'var(--mu)' }}>
+                  Masukkan password <strong>AKUN ANDA SENDIRI</strong> untuk verifikasi, lalu password baru untuk <strong>{pwdTarget.full_name}</strong>.
+                </p>
+              </div>
+              <div>
+                <span className="mp-lbl">Password Anda (verifikasi)</span>
+                <input className="mp-in" type="password" value={pwdForm.current_password} onChange={(e) => setPwdForm({ ...pwdForm, current_password: e.target.value })} autoFocus />
+              </div>
+              <div>
+                <span className="mp-lbl">Password baru untuk {pwdTarget.full_name}</span>
+                <input className="mp-in" type="password" value={pwdForm.new_password} onChange={(e) => setPwdForm({ ...pwdForm, new_password: e.target.value })} />
+              </div>
+              <div>
+                <span className="mp-lbl">Konfirmasi password baru</span>
+                <input className="mp-in" type="password" value={pwdForm.confirm} onChange={(e) => setPwdForm({ ...pwdForm, confirm: e.target.value })} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                <button className="mp-btn" onClick={() => setPwdTarget(null)}>Batal</button>
+                <button className="mp-btn primary" disabled={busy} onClick={changeAdminPassword}>Ganti Password</button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {detail?.kind === 'cancel' && (

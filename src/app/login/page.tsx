@@ -145,6 +145,13 @@ export default function LoginPage() {
               {submitting ? (<><Loader2 size={16} className="mr-2 animate-spin" />Memproses…</>) : 'Masuk'}
             </Button>
 
+            {/* LINK LUPA PASSWORD */}
+            <div className="text-center">
+              <Link href="/login/forgot" className="text-sm font-medium text-blue-600 hover:underline">
+                Lupa password?
+              </Link>
+            </div>
+
             <p className="text-center text-sm text-[#57534E]">
               Belum punya akun?{' '}
               <Link href="/register" className="font-semibold text-blue-600 hover:underline">Daftar di sini</Link>
