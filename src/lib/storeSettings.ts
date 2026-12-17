@@ -15,7 +15,7 @@ interface StoreSettings {
 
 let cachedSettings: StoreSettings | null = null;
 let cacheTimestamp = 0;
-const CACHE_TTL = 5 * 60 * 1000; // 5 menit
+const CACHE_TTL = 30 * 1000; // 30 detik (dari 5 menit)
 
 export async function getStoreSettings(): Promise<StoreSettings> {
   const now = Date.now();

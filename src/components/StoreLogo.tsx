@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getStoreSettings } from '@/lib/storeSettings';
 
 interface StoreLogoProps {
@@ -36,21 +36,37 @@ const fontMap = {
 export function StoreLogo({ size = 'md', showName = true, className = '' }: StoreLogoProps) {
   const [logoUrl, setLogoUrl] = useState('');
   const [storeName, setStoreName] = useState('SparepartKu');
+  const [imgError, setImgError] = useState(false);
+  const cacheBustRef = useRef<number | null>(null);
 
   useEffect(() => {
+    // Set cache bust timestamp SEKALI per session (bukan setiap render)
+    if (cacheBustRef.current === null) {
+      cacheBustRef.current = Date.now();
+    }
+
     getStoreSettings().then((s) => {
       setLogoUrl(s.logo_url);
       setStoreName(s.store_name || 'SparepartKu');
+      setImgError(false); // Reset error saat URL berubah
     });
   }, []);
 
-  if (logoUrl) {
+  // Tambah cache busting query param (hanya jika ada logoUrl)
+  const logoUrlWithCacheBust = logoUrl
+    ? `${logoUrl}${logoUrl.includes('?') ? '&' : '?'}v=${cacheBustRef.current}`
+    : '';
+
+  if (logoUrl && !imgError) {
     return (
       <div className={`flex items-center gap-2.5 ${className}`}>
         <img
-          src={logoUrl}
+          key={logoUrl} // Force re-mount saat URL berubah
+          src={logoUrlWithCacheBust}
           alt={`${storeName} logo`}
           className={`${hMap[size]} w-auto max-w-[160px] object-contain drop-shadow-[0_0_8px_rgba(194,65,12,0.35)]`}
+          onError={() => setImgError(true)} // Fallback ke kotak jika load gagal
+          loading="eager" // Prioritas load (bukan lazy) untuk logo navbar
         />
         {showName && (
           <span className={`${fontMap[size]} font-bold tracking-tight text-white`}>{storeName}</span>

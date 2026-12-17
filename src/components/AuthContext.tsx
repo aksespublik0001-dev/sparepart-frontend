@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { getMe } from '@/lib/api';
 import { getUser, setUser, setToken, clearAuth, getToken } from '@/lib/auth';
+import { clearStoreSettingsCache } from '@/lib/storeSettings';
 import type { User } from '@/lib/auth';
 
 interface AuthContextType {
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = () => {
     clearAuth();
+    clearStoreSettingsCache(); // 🆕 Clear cache logo saat logout
     if (typeof window !== 'undefined') localStorage.removeItem('sparepart_active_user');
     setUserState(null);
     if (typeof window !== 'undefined') window.location.href = "/";
