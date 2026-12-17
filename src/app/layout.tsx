@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import dynamicImport from 'next/dynamic';
 import './globals.css';
 import './theme.css';
 import { AuthProvider } from '@/components/AuthContext';
 import { Footer } from '@/components/Footer';
-import { ChatWidget } from '@/components/ChatWidget';
+
+const ChatWidget = dynamicImport(
+  () => import('@/components/ChatWidget').then((m) => m.ChatWidget),
+  { loading: () => null }
+);
 
 // ✅ Paksa semua route render di runtime (tidak di-prerender saat build)
 export const dynamic = 'force-dynamic';

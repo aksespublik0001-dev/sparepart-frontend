@@ -54,6 +54,7 @@ export function ChatWidget() {
   const { user } = useAuth();
   const token = typeof window !== 'undefined' ? getToken() : null;
 
+  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConv, setActiveConv] = useState<Conversation | null>(null);
@@ -159,7 +160,11 @@ export function ChatWidget() {
     }
   };
 
-  // P4: Polling + notifikasi pesan baru
+  // 🆕 Mount guard: render pertama (server & client) = null → hindari hydration mismatch
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!token) return;
     if (typeof document !== 'undefined') baseTitle.current = document.title;
@@ -187,7 +192,6 @@ export function ChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // 🆕 Dengar event "open-chat" dari halaman lain (order detail, dll)
   useEffect(() => {
     const handler = (ev: Event) => {
       const detail = (ev as CustomEvent).detail as { text?: string } | undefined;
@@ -195,7 +199,6 @@ export function ChatWidget() {
 
       const open = async () => {
         setIsOpen(true);
-        // Pastikan conversation aktif ada
         let conv = activeConv;
         if (!conv) {
           if (conversations.length > 0) {
@@ -207,7 +210,6 @@ export function ChatWidget() {
           }
         }
         if (prefill) setInput(prefill);
-        // Focus input setelah panel terbuka
         setTimeout(() => inputRef.current?.focus(), 120);
       };
       open();
@@ -216,7 +218,8 @@ export function ChatWidget() {
     return () => window.removeEventListener('open-chat', handler);
   }, [activeConv, conversations]);
 
-  // Guard: hanya customer yang login
+  // 🆕 Jangan render apa pun sampai client mount (server & client render pertama identik = null)
+  if (!mounted) return null;
   if (!user || user.role !== 'customer') return null;
 
   const openChat = () => {
@@ -235,7 +238,6 @@ export function ChatWidget() {
 
   return (
     <>
-      {/* Floating Button */}
       <button
         onClick={openChat}
         className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:bg-blue-700 hover:shadow-xl"
@@ -249,10 +251,8 @@ export function ChatWidget() {
         )}
       </button>
 
-      {/* Chat Panel */}
       {isOpen && (
         <div className="fixed bottom-24 right-6 z-50 flex h-[500px] w-96 flex-col rounded-xl border border-gray-200 bg-white shadow-2xl">
-          {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-200 bg-blue-600 px-4 py-3 text-white">
             <div>
               <p className="font-semibold">{adminName}</p>
@@ -263,7 +263,6 @@ export function ChatWidget() {
             </button>
           </div>
 
-          {/* Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-2">
             {messages.length === 0 ? (
               <p className="text-center text-sm text-gray-400">Belum ada pesan. Mulai percakapan!</p>
@@ -283,7 +282,14 @@ export function ChatWidget() {
                     <div className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                       <div className={`max-w-[75%] rounded-lg px-3 py-2 ${isMe ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
                         {msg.content && <p className="text-sm">{msg.content}</p>}
-                        {msg.image_url && <img src={msg.image_url} alt="gambar" className="mt-1 max-w-full rounded" />}
+                        {msg.image_url && (
+                          <img
+                            src={msg.image_url}
+                            alt="gambar"
+                            loading="lazy"
+                            className="mt-1 max-w-full rounded"
+                          />
+                        )}
                         <p className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>
                           {tgl(msg.created_at)}
                           {isMe && (msg.is_read ? <CheckCheck size={11} /> : <Check size={11} />)}
@@ -297,10 +303,8 @@ export function ChatWidget() {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Error */}
           {error && <div className="border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">{error}</div>}
 
-          {/* Input */}
           <div className="border-t border-gray-200 p-3">
             <div className="flex items-center gap-2">
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />

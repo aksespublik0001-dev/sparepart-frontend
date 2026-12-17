@@ -48,12 +48,10 @@ const tgl = (iso: string) => {
 const tglFull = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
-// P2: pemisah tanggal
 const dayKey = (iso: string) => new Date(iso).toDateString();
 const dayLabel = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date(iso));
 
-// P4: bunyi "ting" tanpa file audio (Web Audio API)
 function playPing() {
   try {
     const Ctx = window.AudioContext || (window as any).webkitAudioContext;
@@ -156,14 +154,12 @@ export default function AdminChatPage() {
 
   const H = token ? { Authorization: `Bearer ${token}` } : {};
 
-  // Guard: hanya admin
   useEffect(() => {
     if (!loading && user && user.role !== 'admin') {
       router.push('/');
     }
   }, [user, loading, router]);
 
-  // Fetch conversations
   const loadConversations = async () => {
     if (!token) return;
     try {
@@ -172,7 +168,6 @@ export default function AdminChatPage() {
     } catch {}
   };
 
-  // Fetch messages
   const loadMessages = async (convId: string) => {
     if (!token) return;
     try {
@@ -183,7 +178,6 @@ export default function AdminChatPage() {
     } catch {}
   };
 
-  // Send message
   const sendMessage = async (imageUrl?: string) => {
     if (!activeConv || (!input.trim() && !imageUrl) || sending) return;
     setSending(true);
@@ -210,7 +204,6 @@ export default function AdminChatPage() {
     }
   };
 
-  // Upload image
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !activeConv) return;
@@ -235,7 +228,6 @@ export default function AdminChatPage() {
     }
   };
 
-  // Polling
   useEffect(() => {
     if (!token || user?.role !== 'admin') return;
     loadConversations();
@@ -246,7 +238,6 @@ export default function AdminChatPage() {
     return () => clearInterval(interval);
   }, [token, user, activeConv]);
 
-  // P4: notifikasi suara + judul tab saat ada pesan baru
   useEffect(() => {
     if (typeof document === 'undefined') return;
     if (!baseTitle.current) baseTitle.current = document.title;
@@ -261,7 +252,6 @@ export default function AdminChatPage() {
     prevUnread.current = total;
   }, [conversations]);
 
-  // Auto scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -311,7 +301,6 @@ export default function AdminChatPage() {
       </div>
 
       <div className="mp-body">
-        {/* Sidebar: List Conversation */}
         <div className="mp-side">
           <div className="mp-side-head">
             <div className="mp-side-title">
@@ -369,7 +358,6 @@ export default function AdminChatPage() {
           </div>
         </div>
 
-        {/* Main: Panel Chat */}
         <div className="mp-main">
           {!activeConv ? (
             <div className="mp-empty">
@@ -432,6 +420,7 @@ export default function AdminChatPage() {
                               <img
                                 src={msg.image_url}
                                 alt="gambar"
+                                loading="lazy"
                                 onClick={() => setLightboxUrl(msg.image_url)}
                               />
                             )}
