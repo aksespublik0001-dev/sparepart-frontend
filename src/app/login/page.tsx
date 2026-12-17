@@ -22,12 +22,12 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [storeName, setStoreName] = useState('SparepartKu');
+  const [storeName, setStoreName] = useState('Seagull Autopart');
   const [logoUrl, setLogoUrl] = useState('');
 
   useEffect(() => {
     getStoreSettings().then((s) => {
-      setStoreName(s.store_name || 'SparepartKu');
+      setStoreName(s.store_name || 'Seagull Autopart');
       setLogoUrl(s.logo_url);
     });
   }, []);
@@ -83,18 +83,20 @@ export default function LoginPage() {
         </Link>
 
         <div className="overflow-hidden rounded-2xl border border-[#E7E0D6] bg-[#FFFDFA] shadow-[0_24px_60px_-30px_rgba(13,43,78,0.45)]">
-          <div className="bg-gradient-to-r from-[#081C33] via-[#0D2B4E] to-[#123A66] px-8 py-6">
-            <div className="flex items-center gap-3">
+          <div className="bg-gradient-to-r from-[#081C33] via-[#0D2B4E] to-[#123A66] px-8 py-7">
+            <div className="flex flex-col items-center gap-3 text-center">
               {logoUrl ? (
-                <img src={logoUrl} alt={storeName} className="h-10 w-10 rounded-lg object-contain" />
+                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-white p-2 shadow-lg">
+                  <img src={logoUrl} alt={storeName} className="h-full w-full object-contain" />
+                </div>
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-orange-700 to-amber-700 text-lg font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
+                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-amber-700 text-3xl font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
                   {storeName.charAt(0)}
                 </div>
               )}
-              <h1 className="text-2xl font-bold tracking-tight text-white">Masuk ke {storeName}</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-white">{storeName}</h1>
             </div>
-            <div className="mt-4 h-[2px] w-full bg-gradient-to-r from-orange-600 via-amber-400 to-orange-700" />
+            <div className="mt-5 h-[2px] w-full bg-gradient-to-r from-orange-600 via-amber-400 to-orange-700" />
           </div>
 
           <div className="space-y-5 px-8 py-8">
