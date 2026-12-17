@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { Package, ShoppingCart } from 'lucide-react';
 import { getCategoryIcon } from '@/lib/categoryIcons';
 import { API_BASE, formatRupiah, type Product } from '@/lib/api';
@@ -21,12 +22,15 @@ function ProductCard({ product, onAdd }: { product: Product; onAdd: (product: Pr
   return (
     <div className="group flex flex-col rounded-xl border border-[#E7E0D6] bg-[#FFFDFA] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F59E0B]/70 hover:shadow-[0_18px_38px_-20px_rgba(13,43,78,0.45)]">
       <Link href={`/products/${product.id}`} className="block flex-1 p-4">
-        <div className="mb-3 flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[#F1ECE4]">
+        <div className="mb-3 relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-lg bg-[#F1ECE4]">
           {product.image_url ? (
-            <img
+            <Image
               src={absUrl(product.image_url)}
               alt={product.name}
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
             />
           ) : (
             <div className={`flex h-full w-full items-center justify-center ${bg}`}>

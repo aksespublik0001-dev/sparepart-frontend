@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { Navbar } from '@/components/Navbar';
 import { AddToCartButton } from '@/components/AddToCartButton';
 import { formatRupiah, apiFetch, API_BASE } from '@/lib/api';
@@ -92,12 +93,15 @@ export default async function ProductDetailPage({
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* GAMBAR PRODUK */}
-          <div className="bg-white rounded-lg border flex items-center justify-center overflow-hidden h-[320px] sm:h-[380px] lg:h-[440px]">
+          <div className="relative bg-white rounded-lg border flex items-center justify-center overflow-hidden h-[320px] sm:h-[380px] lg:h-[440px]">
             {imageUrl ? (
-              <img
+              <Image
                 src={imageUrl}
                 alt={product.name}
-                className="w-full h-full object-contain p-4"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-contain p-4"
+                priority
               />
             ) : (
               <div className="flex flex-col items-center gap-3 text-gray-300">
