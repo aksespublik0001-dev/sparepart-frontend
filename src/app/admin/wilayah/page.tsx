@@ -14,7 +14,9 @@ const lbl = 'block text-[11px] font-bold tracking-wide text-gray-400 mb-1';
 export default function WilayahPage() {
   const { user, loading } = useAuth();
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  
+  // ✅ FIX: Cast eksplisit supaya TypeScript Vercel strict mode terima
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const [tab, setTab] = useState<'prov' | 'kota' | 'kec' | 'kurir'>('prov');
   const [provinces, setProvinces] = useState<any[]>([]);
