@@ -28,7 +28,7 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const router = useRouter();
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H: Record<string, string> = useMemo(() => (token ? { Authorization: `Bearer ${token}` } : {}), [token]);
+  const H = useMemo<Record<string, string>>(() => (token ? { Authorization: `Bearer ${token}` } : {}), [token]);
 
   const [order, setOrder] = useState<any>(null);
   const [methods, setMethods] = useState<any[]>([]);
