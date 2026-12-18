@@ -86,11 +86,11 @@ export default function LoginPage() {
           <div className="bg-gradient-to-r from-[#081C33] via-[#0D2B4E] to-[#123A66] px-8 py-7">
             <div className="flex flex-col items-center gap-3 text-center">
               {logoUrl ? (
-                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-white p-2 shadow-lg">
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-yellow-500 p-2 shadow-[0_0_16px_rgba(245,158,11,0.5)]">
                   <img src={logoUrl} alt={storeName} className="h-full w-full object-contain" />
                 </div>
               ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-amber-700 text-3xl font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-gradient-to-br from-orange-700 to-amber-700 text-4xl font-bold text-white shadow-[0_0_14px_rgba(194,65,12,0.6)]">
                   {storeName.charAt(0)}
                 </div>
               )}
