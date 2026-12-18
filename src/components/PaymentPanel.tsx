@@ -11,7 +11,12 @@ const tgl = (iso: string) =>
 
 export default function PaymentPanel({ orderId }: { orderId: string }) {
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = useMemo(() => (token ? { Authorization: `Bearer ${token}` } : {}), [token]);
+  
+  // ✅ FIX: Cast eksplisit supaya TypeScript Vercel strict mode terima
+  const H: Record<string, string> = useMemo(
+    () => (token ? { Authorization: `Bearer ${token}` } : {}),
+    [token]
+  );
 
   const [order, setOrder] = useState<any>(null);
   const [methods, setMethods] = useState<any[]>([]);

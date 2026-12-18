@@ -70,7 +70,8 @@ export function ChatWidget() {
   const baseTitle = useRef<string>('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  // ✅ FIX: Cast eksplisit supaya TypeScript Vercel strict mode terima
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const loadConversations = async () => {
     if (!token) return;
@@ -160,7 +161,7 @@ export function ChatWidget() {
     }
   };
 
-  // 🆕 Mount guard: render pertama (server & client) = null → hindari hydration mismatch
+  // Mount guard: render pertama (server & client) = null → hindari hydration mismatch
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -218,7 +219,7 @@ export function ChatWidget() {
     return () => window.removeEventListener('open-chat', handler);
   }, [activeConv, conversations]);
 
-  // 🆕 Jangan render apa pun sampai client mount (server & client render pertama identik = null)
+  // Jangan render apa pun sampai client mount (server & client render pertama identik = null)
   if (!mounted) return null;
   if (!user || user.role !== 'customer') return null;
 
