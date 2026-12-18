@@ -13,8 +13,9 @@ const nextConfig = {
   },
   compress: true,
 
-  // ✅ SECURITY HEADERS: Lapisan pertahanan pertama di level aplikasi
   async headers() {
+    const isDev = process.env.NODE_ENV === 'development';
+    
     return [
       {
         source: '/:path*',
@@ -24,32 +25,32 @@ const nextConfig = {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains; preload',
           },
-          // 2. X-Frame-Options: Cegah clickjacking (hanya boleh di-frame oleh domain sendiri)
+          // 2. X-Frame-Options: Cegah clickjacking
           {
             key: 'X-Frame-Options',
             value: 'SAMEORIGIN',
           },
-          // 3. X-Content-Type-Options: Cegah browser menebak MIME type (mencegah XSS via upload)
+          // 3. X-Content-Type-Options: Cegah MIME sniffing
           {
             key: 'X-Content-Type-Options',
             value: 'nosniff',
           },
-          // 4. Referrer-Policy: Batasi info referrer saat navigasi ke external site
+          // 4. Referrer-Policy: Batasi info referrer
           {
             key: 'Referrer-Policy',
             value: 'strict-origin-when-cross-origin',
           },
-          // 5. Permissions-Policy: Matikan fitur browser berisiko (kamera, mic, geolocation)
+          // 5. Permissions-Policy: Matikan fitur browser berisiko
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=(), payment=(self)',
           },
-          // 6. CSP: Content Security Policy - batasi sumber script/style/img/font
-          // ⚠️ 'unsafe-inline' & 'unsafe-eval' masih perlu untuk Next.js/Turbopack
-          // Di production strict, idealnya hapus ini setelah refactor besar
+          // 6. CSP: Content Security Policy - conditional untuk dev/prod
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com;",
+            value: isDev
+              ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' http://localhost:* https://res.cloudinary.com;"
+              : "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com;",
           },
         ],
       },
