@@ -1,14 +1,19 @@
 // src/lib/api.ts
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:10000';
 
+// ✅ FIX: Deteksi environment untuk conditional logging & error messages
+const IS_DEV = process.env.NODE_ENV === 'development';
+
 /** Helper: bangun header Authorization dari token (nullable). */
 export function authHeaders(token?: string | null): Record<string, string> | undefined {
   return token ? { Authorization: `Bearer ${token}` } : undefined;
 }
 
 /**
- * Fetch wrapper. Terima `token` langsung, headers longgar (Record<string, string>).
- * Entry undefined akan di-filter sebelum dikirim ke fetch().
+ * Fetch wrapper dengan timeout & security hardening.
+ * - Error message generik di production (tidak bocorkan URL backend)
+ * - Console logging hanya di development
+ * - Timeout 15 detik mencegah hanging request
  */
 export async function apiFetch<T>(
   path: string,
@@ -25,14 +30,31 @@ export async function apiFetch<T>(
 
   let res: Response;
   try {
+    // ✅ FIX: Tambahkan timeout 15 detik untuk cegah hanging request
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     res = await fetch(`${API_BASE}${path}`, {
       ...rest,
       headers: mergedHeaders,
       cache: 'no-store',
+      signal: controller.signal,
     });
-  } catch (networkErr) {
-    console.error(`[apiFetch] NETWORK ERROR ${path}:`, networkErr);
-    throw new Error(`Tidak bisa terhubung ke server (${API_BASE}). Pastikan backend berjalan.`);
+
+    clearTimeout(timeoutId);
+  } catch (networkErr: any) {
+    // ✅ FIX: Hanya log detail di development. Di production, pesan generik.
+    if (IS_DEV) {
+      console.error(`[apiFetch] NETWORK ERROR ${path}:`, networkErr);
+    }
+    
+    // ✅ FIX: Jangan bocorkan API_BASE di production error message
+    const isTimeout = networkErr?.name === 'AbortError';
+    throw new Error(
+      isTimeout 
+        ? 'Permintaan memakan waktu terlalu lama. Silakan coba lagi.' 
+        : 'Tidak dapat terhubung ke server. Silakan periksa koneksi internet Anda.'
+    );
   }
 
   if (!res.ok) {
@@ -43,8 +65,13 @@ export async function apiFetch<T>(
     } catch {
       try { detail = (await res.text()).slice(0, 300) || `HTTP ${res.status}`; } catch { /* ignore */ }
     }
-    if (res.status >= 500) console.error(`[apiFetch] ${res.status} ${rest.method || 'GET'} ${path} →`, detail);
-    else console.warn(`[apiFetch] ${res.status} ${rest.method || 'GET'} ${path} →`, detail);
+    
+    // ✅ FIX: Hanya log detail error server di development
+    if (IS_DEV) {
+      if (res.status >= 500) console.error(`[apiFetch] ${res.status} ${rest.method || 'GET'} ${path} →`, detail);
+      else console.warn(`[apiFetch] ${res.status} ${rest.method || 'GET'} ${path} →`, detail);
+    }
+    
     throw new Error(detail);
   }
 
