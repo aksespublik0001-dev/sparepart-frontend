@@ -12,9 +12,11 @@ const tgl = (iso: string) =>
 export default function PaymentPanel({ orderId }: { orderId: string }) {
   const token = typeof window !== 'undefined' ? getToken() : null;
   
-  // ✅ FIX: Cast eksplisit supaya TypeScript Vercel strict mode terima
-  const H = useMemo<Record<string, string>>(
-    () => (token ? { Authorization: `Bearer ${token}` } : {}),
+  // ✅ FIX: Type assertion inline pada setiap branch ternary
+  const H = useMemo(
+    () => token 
+      ? ({ Authorization: `Bearer ${token}` } as Record<string, string>) 
+      : ({} as Record<string, string>),
     [token]
   );
 
