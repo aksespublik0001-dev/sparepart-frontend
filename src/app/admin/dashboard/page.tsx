@@ -13,7 +13,7 @@ const PAID_LIKE = ['paid', 'shipped', 'delivered'];
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const [orders, setOrders] = useState<any[]>([]);
   const [customers, setCustomers] = useState<any[]>([]);

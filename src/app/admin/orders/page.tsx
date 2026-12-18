@@ -159,7 +159,7 @@ export default function AdminPage() {
     setTimeout(() => setToast((t) => (t && t.msg === msg ? null : t)), 4200);
   };
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const openCancel = (o: any) => { setDetail({ kind: 'cancel', item: o }); setCancelReason(''); };
   const openLabel = (o: any) => window.open(`/admin/print-label/${o.id}`, '_blank');

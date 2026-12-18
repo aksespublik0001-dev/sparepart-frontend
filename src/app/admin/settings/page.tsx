@@ -95,7 +95,7 @@ export default function SettingsPage() {
   };
 
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   useEffect(() => {
     apiFetch<any>('/api/store-settings', { headers: H })

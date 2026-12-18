@@ -140,7 +140,7 @@ export default function AdminPage() {
     setTimeout(() => setToast((t) => (t && t.msg === msg ? null : t)), 4200);
   };
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const load = () => {
     if (!token) return;

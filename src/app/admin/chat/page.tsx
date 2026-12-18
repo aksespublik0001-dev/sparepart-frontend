@@ -152,7 +152,7 @@ export default function AdminChatPage() {
   const prevUnread = useRef(-1);
   const baseTitle = useRef('');
 
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   useEffect(() => {
     if (!loading && user && user.role !== 'admin') {

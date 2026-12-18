@@ -12,7 +12,7 @@ const KIND_LABEL: Record<string, string> = { bank: 'Transfer Bank', ewallet: 'E-
 export default function PembayaranPage() {
   const { user, loading } = useAuth();
   const token = typeof window !== 'undefined' ? getToken() : null;
-  const H = token ? { Authorization: `Bearer ${token}` } : {};
+  const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const [methods, setMethods] = useState<any[]>([]);
   const [form, setForm] = useState<any | null>(null);
