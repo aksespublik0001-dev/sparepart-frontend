@@ -50,7 +50,7 @@ const nextConfig = {
             key: 'Content-Security-Policy',
             value: isDev
               ? "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' http://localhost:* https://res.cloudinary.com;"
-              : "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' https://res.cloudinary.com;",
+              : "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com blob:; font-src 'self' data:; connect-src 'self' https://sparepart-backend.vercel.app https://res.cloudinary.com;",
           },
         ],
       },
