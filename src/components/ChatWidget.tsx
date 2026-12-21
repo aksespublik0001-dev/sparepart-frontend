@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { MessageCircle, X, Send, ImagePlus, Loader2, Check, CheckCheck } from 'lucide-react';
+import { MessageCircle, X, Send, ImagePlus, Loader2, Check, CheckCheck, Download, FileText } from 'lucide-react';
 import { apiFetch, API_BASE } from '@/lib/api';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/components/AuthContext';
@@ -31,6 +31,29 @@ const tgl = (iso: string) =>
 const dayKey = (iso: string) => new Date(iso).toDateString();
 const dayLabel = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: '2-digit', month: 'long' }).format(new Date(iso));
+
+// ✅ NEW: Deteksi apakah URL adalah gambar (untuk render <img> vs tombol download)
+function isImageUrl(url: string): boolean {
+  if (!url) return false;
+  // Cloudinary image URL biasanya ada /image/upload/
+  if (url.includes('/image/upload/')) return true;
+  // Fallback: cek ekstensi
+  return /\.(jpg|jpeg|png|gif|webp|bmp|svg|avif)(\?|$)/i.test(url);
+}
+
+// ✅ NEW: Ambil nama file dari URL Cloudinary
+function getFileNameFromUrl(url: string): string {
+  if (!url) return 'file';
+  try {
+    // Format Cloudinary: .../upload/v123/folder/filename.ext?params
+    const match = url.match(/\/upload\/(?:v\d+\/)?[^/]+\/([^?]+)/);
+    if (match) return decodeURIComponent(match[1]);
+    // Fallback: ambil bagian terakhir dari path
+    return url.split('/').pop()?.split('?')[0] || 'file';
+  } catch {
+    return 'file';
+  }
+}
 
 function playPing() {
   try {
@@ -70,7 +93,6 @@ export function ChatWidget() {
   const baseTitle = useRef<string>('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // ✅ FIX: Cast eksplisit supaya TypeScript Vercel strict mode terima
   const H: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
   const loadConversations = async () => {
@@ -143,7 +165,7 @@ export function ChatWidget() {
     setUploading(true);
     setError('');
     const fd = new FormData();
-    fd.append('image', file);
+    fd.append('file', file); // ✅ CHANGED: 'image' → 'file' (lebih netral)
     try {
       const r = await fetch(`${API_BASE}/api/chat/upload`, {
         method: 'POST',
@@ -154,14 +176,13 @@ export function ChatWidget() {
       if (!r.ok) throw new Error(data.error || 'Gagal upload');
       await sendMessage(data.image_url);
     } catch (e: any) {
-      setError(e.message || 'Gagal upload gambar');
+      setError(e.message || 'Gagal upload file');
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   };
 
-  // Mount guard: render pertama (server & client) = null → hindari hydration mismatch
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -219,7 +240,6 @@ export function ChatWidget() {
     return () => window.removeEventListener('open-chat', handler);
   }, [activeConv, conversations]);
 
-  // Jangan render apa pun sampai client mount (server & client render pertama identik = null)
   if (!mounted) return null;
   if (!user || user.role !== 'customer') return null;
 
@@ -271,6 +291,9 @@ export function ChatWidget() {
               messages.map((msg, idx) => {
                 const isMe = msg.sender_role === 'customer';
                 const showDay = idx === 0 || dayKey(messages[idx - 1].created_at) !== dayKey(msg.created_at);
+                const isImage = isImageUrl(msg.image_url || '');
+                const fileName = getFileNameFromUrl(msg.image_url || '');
+
                 return (
                   <Fragment key={msg.id}>
                     {showDay && (
@@ -284,12 +307,41 @@ export function ChatWidget() {
                       <div className={`max-w-[75%] rounded-lg px-3 py-2 ${isMe ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-900'}`}>
                         {msg.content && <p className="text-sm">{msg.content}</p>}
                         {msg.image_url && (
-                          <img
-                            src={msg.image_url}
-                            alt="gambar"
-                            loading="lazy"
-                            className="mt-1 max-w-full rounded"
-                          />
+                          isImage ? (
+                            // ✅ GAMBAR: tampilkan preview + bisa diklik untuk download
+                            <a
+                              href={msg.image_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="block mt-1"
+                              title="Klik untuk lihat penuh / klik kanan untuk simpan"
+                            >
+                              <img
+                                src={msg.image_url}
+                                alt="gambar"
+                                loading="lazy"
+                                className="max-w-full rounded hover:opacity-90 transition"
+                              />
+                            </a>
+                          ) : (
+                            // ✅ FILE LAIN (ZIP/RAR/PDF/DOC): tombol download
+                            <a
+                              href={msg.image_url}
+                              download={fileName}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`mt-1 flex items-center gap-2 rounded px-2 py-1.5 text-xs transition ${
+                                isMe
+                                  ? 'bg-blue-500 hover:bg-blue-400 text-white'
+                                  : 'bg-white hover:bg-gray-50 text-gray-900 border border-gray-200'
+                              }`}
+                              title={`Download ${fileName}`}
+                            >
+                              <FileText size={14} />
+                              <span className="truncate max-w-[180px]">{fileName}</span>
+                              <Download size={12} className="shrink-0" />
+                            </a>
+                          )
                         )}
                         <p className={`mt-1 flex items-center justify-end gap-1 text-[10px] ${isMe ? 'text-blue-100' : 'text-gray-500'}`}>
                           {tgl(msg.created_at)}
@@ -308,12 +360,13 @@ export function ChatWidget() {
 
           <div className="border-t border-gray-200 p-3">
             <div className="flex items-center gap-2">
-              <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleUpload} />
+              {/* ✅ CHANGED: hapus accept="image/*" → terima semua file */}
+              <input ref={fileRef} type="file" className="hidden" onChange={handleUpload} />
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
                 className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50"
-                title="Upload gambar"
+                title="Lampirkan file (gambar, ZIP, PDF, dll)"
               >
                 {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
               </button>
